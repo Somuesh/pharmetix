@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pharmetix · Smart Pharmacy. Healthy India.</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="pharmetix.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="login" hidden></div>
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="shelfbg" id="shelfTop" aria-hidden="true"></div>
+    <a class="brand" href="#" style="text-decoration:none;color:inherit" aria-label="Pharmetix home"><span id="logo"></span><div><b>Pharmetix</b><small>Smart Pharmacy. Healthy India.</small></div></a>
+    <div class="search" id="searchWrap">
+      <div class="sbox">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="Search medicine by name, composition or barcode…" aria-label="Search medicine by name, composition or barcode">
+        <kbd>/</kbd>
+      </div>
+      <div class="sres" id="sres" hidden></div>
+    </div>
+    <select id="branchSel" aria-label="Branch"></select>
+    <div class="user">
+      <button class="userbtn" data-act="usermenu" aria-haspopup="true"><span class="avatar" id="avatar"></span><span><b class="nm" id="uname"></b><small id="roleLbl"></small></span></button>
+      <div class="menu" id="umenu" hidden></div>
+    </div>
+  </header>
+  <nav class="side card" id="side" aria-label="Main"></nav>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="art.js"></script>
+<script src="core.js"></script>
+<script src="views1.js"></script>
+<script src="views2.js"></script>
+<script>bindSearch(); boot();</script>
+</body>
+</html>

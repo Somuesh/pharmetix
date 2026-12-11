@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: pharmetix
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: pharmetix
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmetix"]
+      interval: 5s
+      retries: 10
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: .env
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+  sync:     # scheduled external-provider sync (stages candidates for human verification; every 6 hours)
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: .env
+    command: sh -c "sleep 30 && python -m app.sync --loop 6"
+    depends_on:
+      api: { condition: service_started }
+  backup:   # nightly logical backup; test restores regularly (see docs/DEPLOYMENT.md)
+    image: postgres:16
+    depends_on: [db]
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [./backups:/backups]
+    entrypoint: ["sh","-c","while true; do pg_dump -h db -U pharmetix pharmetix | gzip > /backups/pharmetix-$$(date +%F).sql.gz; sleep 86400; done"]
+volumes: { pgdata: {} }

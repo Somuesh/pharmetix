@@ -1,0 +1,801 @@
+<title>Pharmetix</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: pharmacy-store workspace. Header + left rail + content. Pastel tiles, white cards, teal for actions. */
+:root{
+  --ice:#F5FAFD;--teal:#087E8B;--teal-d:#066570;--powder:#DCEEFF;--mint:#DDF3EC;--aqua:#BDE8F1;
+  --peach:#FFF0DF;--lav:#F1E8FF;--navy:#17324D;--muted:#566C83;--amber:#E99A2B;--amber-t:#8A5200;
+  --red:#D94343;--green:#23966A;--card:rgba(255,255,255,.88);--line:rgba(8,126,139,.15);
+  --shadow:0 8px 26px rgba(23,50,77,.07);--r:18px;
+  --f:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--script:'Caveat','Segoe Script',cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--ice);
+  background-image:radial-gradient(900px 520px at 88% -8%,#D6EFF5 0,transparent 62%),radial-gradient(700px 520px at -6% 42%,#E1F5EC 0,transparent 62%);
+  background-attachment:fixed;
+  color:var(--navy);font-family:var(--f);font-size:14px;line-height:1.4;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 30px;min-height:100%;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #6EC6CF;outline-offset:2px}
+svg{display:block}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tnum{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.app{max-width:1700px;margin:0 auto;display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px 20px;align-items:start}
+
+/* header */
+.top{grid-column:1/-1;display:grid;grid-template-columns:232px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;position:relative;isolation:isolate}
+.top .shelfbg{position:absolute;right:-8px;top:-14px;bottom:-14px;width:48%;z-index:-1;opacity:.5;border-radius:26px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.brand{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#fff;border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+.brand b{display:block;font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:1}
+.brand small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:3px}
+.search{position:relative;min-width:0}
+.sbox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 16px;box-shadow:var(--shadow)}
+.sbox:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,126,139,.15)}
+.sbox input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14px;padding:9px 0}
+.sbox kbd{font:600 11px var(--f);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--ice)}
+.scan{display:flex;gap:8px;align-items:center;padding:9px 16px;border-radius:999px;background:var(--powder);font-weight:700}
+.scan:hover{background:var(--aqua)}
+.pillbtn{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-weight:600;box-shadow:var(--shadow);white-space:nowrap}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow)}
+.bell i{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font:700 11px var(--f);border-radius:50%;width:19px;height:19px;display:grid;place-items:center;font-style:normal}
+.user{position:relative}
+.userbtn{display:flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);text-align:left}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#BDE8F1,#DDF3EC);display:grid;place-items:center;overflow:hidden;flex:none}
+.userbtn b{display:block;font-size:13px;line-height:1.15}.userbtn small{color:var(--muted);font-size:12px}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(23,50,77,.18);padding:8px;min-width:230px}
+.menu p{margin:4px 8px 8px;font-size:12px;color:var(--muted)}
+.menu button{display:flex;width:100%;justify-content:space-between;padding:9px 10px;border-radius:10px;font-weight:600;gap:10px}
+.menu button:hover{background:var(--ice)}.menu button[aria-checked=true]{background:var(--mint);color:#14694A}
+.sres{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(23,50,77,.2);padding:6px;max-height:430px;overflow:auto}
+.sres h6{margin:6px 10px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sr-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:12px}
+.sr-row[aria-selected=true],.sr-row:hover{background:#E8F6F7}
+.sr-row b{display:block;font-weight:700}.sr-row small{color:var(--muted);font-size:12px}
+.sr-row .r{text-align:right;font-weight:700}.sr-row .r small{display:block;font-weight:500}
+.sr-row.off{opacity:.55}
+
+/* sidebar */
+.side{position:sticky;top:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.nv{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;font-weight:600;font-size:15px;text-align:left;width:100%;color:#2A4560}
+.nv:hover{background:var(--ice)}
+.nv[aria-current=page]{background:linear-gradient(90deg,#CDEFF3,#E4F6F4);color:var(--teal-d);font-weight:700}
+.nv .ico{width:22px;height:22px;color:#4B6D8C}.nv[aria-current=page] .ico{color:var(--teal)}
+.sidepromo{margin-top:12px;border-radius:16px;padding:16px;min-height:150px;background:linear-gradient(160deg,#DDF3EC,#CFE9F5);position:relative;overflow:hidden}
+.sidepromo p{margin:0;font-weight:700;font-size:17px;line-height:1.2}.sidepromo p em{display:block;font:700 22px var(--script);color:var(--teal);margin-top:2px}
+.sidepromo .art{position:absolute;right:-6px;bottom:-4px}
+
+main{min-width:0}
+.view{display:flex;flex-direction:column;gap:16px}
+.h1row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.h1row h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.5px}
+.chipsel{display:inline-flex;align-items:center;gap:8px;background:var(--powder);border-radius:999px;padding:8px 14px;font-weight:600}
+.spacer{flex:1}
+.datebox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:var(--shadow)}
+
+/* hero */
+.hero{position:relative;border-radius:26px;overflow:hidden;min-height:250px;background:#EAF6FA;border:1px solid var(--line);box-shadow:var(--shadow);isolation:isolate}
+.hero .bg{position:absolute;inset:0;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.94) 0,rgba(255,255,255,.82) 34%,rgba(255,255,255,.1) 64%,rgba(255,255,255,0) 100%)}
+.hero .txt{padding:36px 40px;max-width:620px}
+.hero h1{margin:0;font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.hero p{margin:8px 0 14px;font-size:21px;font-weight:500}
+.hero .swoosh{width:250px;height:10px;margin:-4px 0 16px}
+.badge{display:inline-flex;align-items:center;gap:10px;background:rgba(221,243,236,.9);border-radius:14px;padding:10px 14px;font-weight:600;color:#14694A}
+.hero .doc{position:absolute;right:310px;bottom:0;height:236px;width:175px}.hero .doc svg{height:100%;width:100%}
+.hero .script{position:absolute;right:20px;top:34px;font:700 38px/1.02 var(--script);color:var(--teal);text-align:center;transform:rotate(-7deg)}
+.hero .cap{position:absolute}
+
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.tile{position:relative;overflow:hidden;text-align:left;border-radius:20px;padding:16px 16px 14px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(255,255,255,.8);box-shadow:var(--shadow);transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile .ico.big{width:34px;height:34px;stroke-width:1.6}
+.tile .bgi{position:absolute;right:-12px;top:6px;width:96px;height:96px;opacity:.14;stroke-width:1.2}
+.tile b{font-size:17px;font-weight:700;line-height:1.15;display:block}.tile small{font-size:14px;font-weight:500;display:block;color:#3B536B}
+.tile .go{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(23,50,77,.1)}
+.t-blue{background:linear-gradient(135deg,#D6EAFF,#E7F2FF);color:#1D5FA8}.t-mint{background:linear-gradient(135deg,#D3F2E6,#E6F8F1);color:#1B8A62}
+.t-peach{background:linear-gradient(135deg,#FFE3C6,#FFF1E0);color:#C4661B}.t-lav{background:linear-gradient(135deg,#E8DAFF,#F4EDFF);color:#7A43C8}
+.t-aqua{background:linear-gradient(135deg,#C4EBF0,#DDF5F6);color:#0B7B86}
+.tile b,.tile small{color:var(--navy)}
+
+.grid3{display:grid;grid-template-columns:1.15fr 1.05fr .9fr;gap:16px}
+.panel{padding:18px 20px;min-width:0}
+.panel h2{margin:0;font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px}
+.panel h2 .ico{color:var(--teal)}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lnk{color:var(--teal);font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.lnk:hover{text-decoration:underline}
+.sel{appearance:none;background:var(--ice) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23566C83' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--line);border-radius:10px;padding:7px 28px 7px 10px;font-weight:600;cursor:pointer;max-width:100%}
+.sales{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px}
+.big{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.up{color:var(--green);font-weight:700;font-size:15px}
+.kpis{display:flex;flex-direction:column;gap:8px}
+.kpi{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:var(--ice);border-radius:12px;padding:8px 10px}
+.kpi small{color:var(--muted);font-weight:600;display:block}.kpi b{font-size:18px}.kpi .up{font-size:12px;display:block}
+.alist{display:flex;flex-direction:column;gap:10px}
+.arow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;border-radius:14px;padding:12px 14px}
+.arow b{display:block;font-size:15px}.arow small{font-size:13px}
+.arow.s-high,.arow.s-critical{background:#FDEAEA}.arow.s-high small,.arow.s-critical small{color:#B13030}
+.arow.s-moderate{background:#FFF4DE}.arow.s-moderate small{color:var(--amber-t)}
+.arow.s-info{background:#E8F2FF}.arow.s-info small{color:#245E9C}
+.arow:hover{filter:brightness(.98)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap}
+.p-critical,.p-high{background:var(--red);color:#fff}.p-moderate{background:var(--amber);color:#3d2400}.p-info{background:#7FB3F0;color:#0b2a4d}
+.p-ok{background:#DDF3EC;color:#14694A}.p-pend{background:#FFF0D2;color:var(--amber-t)}
+.donutwrap{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+.legend{display:flex;flex-direction:column;gap:9px}
+.legend div{display:flex;align-items:center;gap:10px;font-weight:600;border-bottom:1px solid #EAF1F5;padding-bottom:7px}
+.legend div:last-child{border:0}.legend i{width:11px;height:11px;border-radius:50%}.legend span{margin-left:auto;font-weight:700}
+.grid3b{display:grid;grid-template-columns:1.1fr 1.25fr 1fr;gap:16px}
+.promo{position:relative;overflow:hidden;border-radius:var(--r);background:linear-gradient(120deg,#CFE8F5,#E3F6F0);min-height:170px;padding:22px 24px;display:flex;align-items:center;justify-content:flex-end;box-shadow:var(--shadow);border:1px solid var(--line)}
+.promo .art{position:absolute;left:8px;bottom:0}
+.promo .t{position:relative;width:48%}
+.promo h3{margin:0;font:700 30px/1.05 var(--script);color:var(--teal-d)}
+.promo h3{font-size:34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 16px;font-weight:700;border:1.5px solid var(--teal);color:var(--teal-d);background:#fff}
+.btn:hover{background:#EAF7F8}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}.btn.pri:hover{background:var(--teal-d)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border-radius:14px;background:#fff;border:1px solid #E4EEF3;font-weight:600;text-align:center}
+.qa button:hover{background:var(--ice)}
+.qa .c{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.help{position:relative;overflow:hidden;background:linear-gradient(135deg,#D9EEF9,#E8F7F3)}
+.help h3{margin:0 0 4px;font-size:21px}.help p{margin:0 0 14px;color:#3B536B;max-width:170px}
+.help .art{position:absolute;right:6px;bottom:0}
+
+/* POS */
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px 10px;border-radius:18px;font-weight:700;border:2px solid transparent;box-shadow:var(--shadow);min-height:88px;position:relative}
+.cat small{font-weight:600;font-size:11px;color:var(--muted);margin-top:-4px}
+.cat[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,126,139,.14),var(--shadow)}
+.cat[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--teal)}
+.c-all{background:linear-gradient(160deg,#D4E8FF,#E7F2FF)}.c-tablets{background:linear-gradient(160deg,#E2EEF6,#F0F6FA)}
+.c-capsules{background:linear-gradient(160deg,#D5F2E7,#E7F8F1)}.c-syrups{background:linear-gradient(160deg,#FFE5C9,#FFF1E1)}
+.c-injections{background:linear-gradient(160deg,#E9DCFF,#F4EDFF)}.c-otc{background:linear-gradient(160deg,#D8F3E8,#E8F8F1)}
+.tablewrap{overflow-x:auto;padding:4px 6px 0}
+table.bill{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:760px}
+.bill th{font-size:13px;color:#2A4560;text-align:left;font-weight:700;padding:10px 10px;white-space:nowrap}
+.bill th.r,.bill td.r{text-align:right}
+.bill td{padding:8px 10px;background:rgba(255,255,255,.75);border-top:1px solid #EAF1F5;border-bottom:1px solid #EAF1F5;font-variant-numeric:tabular-nums}
+.bill td:first-child{border-left:1px solid #EAF1F5;border-radius:14px 0 0 14px}.bill td:last-child{border-right:1px solid #EAF1F5;border-radius:0 14px 14px 0}
+.bill tr.sel td{background:#E3F6F4;border-color:#9ED8D6}
+.bill tr{cursor:pointer}
+.mname{display:flex;align-items:center;gap:12px;font-weight:700;min-width:210px}
+.mname small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.bill select{appearance:none;background-color:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-weight:600;font-variant-numeric:tabular-nums;max-width:200px}
+.bill select.d{width:74px}
+.exp{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.exp.ok .ico{color:var(--green)}.exp.near .ico{color:var(--amber)}.exp.bad{color:var(--red)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.qty button{width:28px;height:30px;font-weight:700;font-size:16px;color:var(--teal)}.qty button:hover{background:var(--mint)}
+.qty input{width:42px;border:0;text-align:center;font-weight:700;background:none;-moz-appearance:textfield;padding:0}
+.qty input::-webkit-inner-spin-button{display:none}
+.icbtn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#4B6D8C}
+.icbtn:hover{background:#FDEAEA;color:var(--red)}
+.cfm{display:flex;gap:4px;align-items:center}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 10px;text-align:center;color:var(--muted)}
+.empty b{color:var(--navy);font-size:16px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px 14px}
+.quick small{font-weight:700;color:var(--muted);margin-right:4px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px}
+.chip:hover{background:var(--mint)}
+.payrow{display:grid;grid-template-columns:1.05fr .95fr 1.3fr;gap:14px}
+.cust h3,.totals h3,.paym h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.cust h3 .ico{color:var(--green)}
+.cust .nm{font-size:20px;font-weight:800;margin:8px 0}
+.cust dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;color:#3B536B}.cust dt{color:var(--muted)}.cust dd{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{background:#FDEAEA;color:#9E1F1F;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+.totals dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-variant-numeric:tabular-nums}
+.totals dt{color:#3B536B}.totals dd{margin:0;text-align:right;font-weight:600}
+.totals .pay{border-top:1px solid #DDE8EE;margin-top:6px;padding-top:10px;display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:15px}
+.totals .pay b{font-size:30px;color:var(--teal-d);letter-spacing:-.5px}
+.totals small{display:block;margin-top:6px;color:var(--muted);font-size:11px}
+.paygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.paygrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;background:#fff;border:1px solid #E0EBF1;font-weight:600;font-size:13px}
+.paygrid button[aria-pressed=true]{background:linear-gradient(160deg,#16A7A0,#0A8B8F);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(8,126,139,.3)}
+.paygrid button:not([aria-pressed=true]) .ico{color:var(--teal)}
+.qbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;position:relative;overflow:hidden}
+.qbar button.q{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E0EBF1;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 3px 10px rgba(23,50,77,.05)}
+.qbar button.q:hover{background:var(--ice)}.qbar button.q .ico{color:#2F7FD1}
+.qbar .tagline{margin-left:auto;font:700 30px var(--script);color:var(--teal-d);display:flex;align-items:center;gap:12px}
+.det{padding:16px}
+.det .top2{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+.det h3{margin:0;font-size:20px;line-height:1.15}.det .tg{color:var(--muted);font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:4px;margin:12px 0 6px;background:#EAF4F8;border-radius:12px;padding:4px}
+.tabs button{flex:1;padding:8px 4px;border-radius:9px;font-weight:600;color:#3B536B}
+.tabs button[aria-selected=true]{background:#fff;color:var(--teal-d);font-weight:700;box-shadow:0 2px 6px rgba(23,50,77,.08)}
+.facts{list-style:none;margin:0;padding:6px 4px;display:flex;flex-direction:column;gap:10px}
+.facts li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.facts .ico{color:var(--teal);width:20px;height:20px}
+.facts b{font-weight:700}
+.demo{font-size:11px;color:var(--muted);margin:6px 4px 0;display:flex;gap:6px;align-items:flex-start}
+.demo b{background:#FFF0D2;color:var(--amber-t);padding:0 6px;border-radius:6px;font-size:10.5px;letter-spacing:.04em}
+.alertbox{border-radius:16px;padding:14px 16px;background:#FDEAEA;border:1px solid #F3C4C4}
+.alertbox.mod{background:#FFF4DE;border-color:#F1D6A0}
+.alertbox h4{margin:0 0 4px;display:flex;align-items:center;gap:8px;color:#B31F1F;font-size:17px}
+.alertbox.mod h4{color:var(--amber-t)}
+.alertbox p{margin:0 0 6px}
+.bar{margin:0}
+.big-act{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border-radius:14px;padding:16px;font-size:18px;font-weight:700;text-decoration:none}
+.big-act.pri{background:linear-gradient(180deg,#139B97,#0A7F88);color:#fff;box-shadow:0 8px 20px rgba(8,126,139,.3)}
+.big-act.pri:hover{filter:brightness(1.05)}
+.big-act.wa{background:#fff;border:1.5px solid #20A47E;color:#14694A}
+.big-act[aria-disabled=true]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.gate{font-size:12.5px;color:var(--amber-t);background:#FFF4DE;border-radius:10px;padding:8px 10px;margin:0}
+.slist{display:flex;flex-direction:column;gap:8px}
+.srow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;padding:10px 12px;border-radius:12px;border:1px solid transparent}
+.srow b{display:block;font-size:14px}.srow small{font-size:12.5px}
+.srow.s-critical,.srow.s-high{background:#FDEAEA;border-color:#F3C4C4}.srow.s-moderate{background:#FFF4DE;border-color:#F1D6A0}.srow.s-info{background:#E8F2FF;border-color:#C7DDF6}
+
+/* generic tables */
+.dt{width:100%;border-collapse:collapse}
+.dt th{text-align:left;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:1px solid #E3EDF2}
+.dt td{padding:12px;border-bottom:1px solid #EEF4F7;vertical-align:middle}
+.dt .r{text-align:right}
+.scroll{overflow-x:auto}
+.kcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kc{padding:16px 18px}.kc small{color:var(--muted);font-weight:600}.kc b{display:block;font-size:26px;font-weight:800;margin-top:4px}
+.ph{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding:32px}
+.ph h2{margin:0 0 8px;font-size:26px}.ph p{margin:0 0 6px;max-width:60ch;color:#3B536B}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;background:rgba(23,50,77,.45);z-index:100;display:grid;place-items:center;padding:16px;overflow:auto}
+.dlg{background:#fff;border-radius:22px;width:min(520px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.dlg.wide{width:min(760px,100%)}
+.dlg header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 10px}
+.dlg h3{margin:0;font-size:20px}
+.dlg .x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}.dlg .x:hover{background:var(--ice)}
+.dlg-b{padding:6px 22px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.dlg footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:14px 22px;border-top:1px solid #E8F0F4}
+.fld{display:flex;flex-direction:column;gap:5px;font-weight:600}
+.fld input,.fld select,.fld textarea{border:1px solid #CFDDE6;border-radius:10px;padding:9px 11px;background:#fff;font-weight:500;width:100%}
+.fld textarea{min-height:84px;resize:vertical}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border:1px solid #E0EBF1;border-radius:14px}
+.opt:hover{background:var(--ice)}.opt[aria-current=true]{background:var(--mint);border-color:#9BD7C0}
+.sheet{border:1px solid #DCE7ED;border-radius:14px;padding:18px;background:#fff}
+.sheet .hd{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.sheet th{text-align:left;padding:6px 6px;border-bottom:1.5px solid var(--navy);font-size:12px}
+.sheet td{padding:6px;border-bottom:1px solid #EEF4F7}.sheet .r{text-align:right}
+.sheet .tot{margin-left:auto;width:min(260px,100%);margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-variant-numeric:tabular-nums}
+.sheet .tot b{font-size:18px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 14px}.kv dt{color:var(--muted);font-weight:600}.kv dd{margin:0}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+.toast{background:var(--navy);color:#fff;padding:11px 18px;border-radius:14px;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.25);animation:tin .2s ease}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:1280px){
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid3{grid-template-columns:1fr 1fr}.grid3>:first-child{grid-column:1/-1}
+  .grid3b{grid-template-columns:1fr 1fr}.grid3b>:first-child{grid-column:1/-1}
+  .hero .doc{right:60px}
+}
+@media (max-width:1100px){
+  .app{grid-template-columns:76px minmax(0,1fr)}
+  .top{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+  .brand small{display:none}
+  .nv .lbl{display:none}.nv{justify-content:center;padding:12px 0}.sidepromo{display:none}
+  .pos{grid-template-columns:1fr}
+  .payrow{grid-template-columns:1fr 1fr}.payrow .paym{grid-column:1/-1}
+  .hero .script{display:none}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .top{grid-template-columns:auto minmax(0,1fr) auto}
+  .top .pillbtn,.top .bell,.userbtn .nm{display:none}
+  .brand>div{display:none}.brand{padding:8px 10px}
+  .scan span{display:none}.scan{padding:9px 12px}.sbox kbd{display:none}
+  .side{position:static;flex-direction:row;overflow-x:auto;padding:6px;gap:2px}
+  .nv{width:auto;flex:none;padding:10px 14px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3,.grid3b{grid-template-columns:1fr}
+  .hero .txt{padding:24px 20px}.hero h1{font-size:34px}.hero .doc{display:none}
+  .hero::before{background:rgba(255,255,255,.85)}
+  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .payrow{grid-template-columns:1fr}
+  .sales{grid-template-columns:1fr}.kpis{flex-direction:row;flex-wrap:wrap}.kpi{flex:1;min-width:130px}
+  .donutwrap{grid-template-columns:1fr;justify-items:center}.legend{width:100%}
+  .promo{justify-content:flex-start;padding-top:100px}.promo .t{width:100%}
+  .qbar .tagline{display:none}.h1row h1{font-size:26px}
+  .ph{grid-template-columns:1fr}
+  .qa{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="shelfbg" id="shelfTop" aria-hidden="true"></div>
+    <a class="brand" href="#dashboard" style="text-decoration:none;color:inherit" aria-label="Pharmetix home">
+      <span id="logo"></span>
+      <div><b>Pharmetix</b><small>Smart Pharmacy. Healthy India.</small></div>
+    </a>
+    <div class="search" id="searchWrap">
+      <div class="sbox">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sres" placeholder="Search medicine by name / composition / barcode…" aria-label="Search medicine by name, composition or barcode">
+        <kbd>/</kbd>
+        <button class="scan" data-act="scan" aria-label="Scan barcode"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14M6.5 5v14M10 5v14M13 5v14M16.5 5v14M20 5v14"/></svg><span>Scan</span></button>
+      </div>
+      <div class="sres" id="sres" role="listbox" hidden></div>
+    </div>
+    <button class="pillbtn" data-act="store"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M9 20v-6h6v6"/></svg>Main Store<svg class="ico" style="width:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="bell" data-act="audit" aria-label="Notifications and audit trail"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><i id="bellN">3</i></button>
+    <div class="user">
+      <button class="userbtn" data-act="usermenu" aria-haspopup="true"><span class="avatar" id="avatar"></span><span><b class="nm">Isha Makwana</b><small id="roleLbl">Pharmacist</small></span><svg class="ico" style="width:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="menu" id="umenu" hidden></div>
+    </div>
+  </header>
+  <nav class="side card" id="side" aria-label="Main"></nav>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const inr0=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmtDT=d=>d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).replace(/\b(am|pm)\b/,m=>m.toUpperCase());
+const P={
+ home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 7H6"/>',
+ doc:'<path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h7M9 17h7M9 9h2"/>',
+ boxes:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ truck:'<path d="M2 6h12v10H2zM14 9h4l4 4v3h-8"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M18 14.5c2.5.4 4 2.3 4 5.5"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/>',
+ spark:'<path d="M11 2l2.2 6.3L19 10l-5.8 1.7L11 18l-2.2-6.3L3 10l5.8-1.7zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3.4 2.2"/>',
+ power:'<path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+ ret:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+ uplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M19 8v6M16 11h6"/>',
+ tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+ note:'<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
+ wa:'<path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.5z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.5-2-1.5-2.5-2.5l.8-1-1-2z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+ warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+ qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-4M14 20v1"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+ wallet:'<path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h2"/>',
+ dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',
+ pill:'<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7zM8 11l5 5"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+ leaf:'<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19c2-5 5-8 9-10"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+};
+const ic=(n,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
+
+/* ---------- illustrations (original, drawn in SVG) ---------- */
+const capsule=(a,b,w=80,rot=0,sty='')=>`<svg viewBox="0 0 80 32" width="${w}" height="${w*.4}" style="transform:rotate(${rot}deg);${sty}" aria-hidden="true"><rect width="80" height="32" rx="16" fill="${a}"/><path d="M40 0h24a16 16 0 0 1 0 32H40z" fill="${b}"/><rect x="9" y="5" width="46" height="5" rx="2.5" fill="#fff" opacity=".5"/></svg>`;
+const tablet=(c='#fff',w=34,sty='')=>`<svg viewBox="0 0 40 40" width="${w}" height="${w}" style="${sty}" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${c}" stroke="#C9DAE5" stroke-width="1.5"/><path d="M7 20h26" stroke="#B5C9D8" stroke-width="2"/><ellipse cx="14" cy="12" rx="6" ry="3" fill="#fff" opacity=".6"/></svg>`;
+const blister=(w=170)=>{let o='';for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=26+c*34,y=22+r*28;o+=(r+c)%2?`<rect x="${x-13}" y="${y-8}" width="26" height="16" rx="8" fill="#FFB98A"/><rect x="${x-13}" y="${y-8}" width="13" height="16" rx="8" fill="#F28B5A"/>`:`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#BDD0DC"/><path d="M${x-8} ${y}h16" stroke="#BDD0DC"/>`;}
+ return `<svg viewBox="0 0 160 100" width="${w}" aria-hidden="true"><rect x="2" y="2" width="156" height="96" rx="14" fill="#E4EDF3" stroke="#C3D3DE"/>${o}</svg>`};
+function shelf(w,h,seed){let s=seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;const cols=['#BFE3EE','#DDF3EC','#FFE2C2','#E3D4FF','#CFE6FF','#FFFFFF','#A8D8D0','#F8CFCF','#9CCFE0'];
+ let o=`<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${w}" height="${h}" fill="#EEF7FA"/>`;const rows=4,rh=h/rows;
+ for(let r=0;r<rows;r++){const base=(r+1)*rh-8;let x=6;while(x<w){const t=rnd(),c=cols[Math.floor(rnd()*cols.length)],bw=14+rnd()*26,bh=22+rnd()*(rh-40);
+  if(t<.38)o+=`<rect x="${x}" y="${base-bh}" width="${bw}" height="${bh}" rx="3" fill="${c}"/><rect x="${x+3}" y="${base-bh*.6}" width="${bw-6}" height="${bh*.28}" fill="#fff" opacity=".75"/>`;
+  else if(t<.72)o+=`<rect x="${x+bw*.3}" y="${base-bh}" width="${bw*.4}" height="${bh*.22}" rx="2" fill="#5C8FA3" opacity=".7"/><rect x="${x}" y="${base-bh*.8}" width="${bw}" height="${bh*.8}" rx="${bw/3}" fill="${c}"/><rect x="${x+2}" y="${base-bh*.5}" width="${bw-4}" height="${bh*.25}" fill="#fff" opacity=".7"/>`;
+  else o+=`<rect x="${x}" y="${base-bh*.6}" width="${bw*1.1}" height="${bh*.6}" rx="2" fill="${c}"/><rect x="${x}" y="${base-bh*.6}" width="${bw*1.1}" height="${bh*.14}" fill="#2E8FA3" opacity=".5"/>`;
+  x+=bw+4+rnd()*8}
+  o+=`<rect x="0" y="${base}" width="${w}" height="8" fill="#FFFFFF"/><rect x="0" y="${base+7}" width="${w}" height="2" fill="#C9DCE6"/>`}
+ return o+'</svg>'}
+const logo=(s=46)=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16A7C9"/><stop offset="1" stop-color="#1FB58A"/></linearGradient></defs><path d="M24 4h16a4 4 0 0 1 4 4v12h12a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v12a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V44H8a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h12V8a4 4 0 0 1 4-4z" fill="url(#lg)"/><path d="M14 46c4-12 12-20 28-24-4 6-3 11-9 15-5 3-11 3-19 9z" fill="#fff" opacity=".92"/></svg>`;
+const pharmacist=()=>`<svg viewBox="0 0 230 310" aria-hidden="true"><path d="M18 310V240q0-48 52-60h90q52 12 52 60v70z" fill="#fff" stroke="#D3E3EC" stroke-width="2"/><path d="M92 180l18 56 18-56z" fill="#1FA3A8"/><path d="M92 180l-22 8 22 52M128 180l22 8-22 52" fill="none" stroke="#D3E3EC" stroke-width="2"/><rect x="102" y="150" width="26" height="34" rx="12" fill="#E6AE88"/><ellipse cx="115" cy="104" rx="42" ry="50" fill="#EDB993"/><path d="M71 98c-4-52 30-66 52-64 30 2 50 22 46 62-8-30-28-38-48-38-22 0-42 8-50 40z" fill="#2B1D1A"/><ellipse cx="170" cy="120" rx="12" ry="34" fill="#2B1D1A"/><ellipse cx="99" cy="106" rx="4" ry="5.5" fill="#2B1D1A"/><ellipse cx="131" cy="106" rx="4" ry="5.5" fill="#2B1D1A"/><path d="M92 94q7-6 14-2M124 92q7-4 14 2" stroke="#2B1D1A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M100 126q15 14 30 0" stroke="#B5524B" stroke-width="3.5" fill="#fff" stroke-linejoin="round"/><circle cx="90" cy="120" r="6" fill="#F1A08E" opacity=".5"/><circle cx="140" cy="120" r="6" fill="#F1A08E" opacity=".5"/><path d="M34 292Q46 214 160 232" stroke="#D3E3EC" stroke-width="34" stroke-linecap="round" fill="none"/><path d="M34 292Q46 214 160 232" stroke="#fff" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M196 292Q184 214 70 232" stroke="#D3E3EC" stroke-width="34" stroke-linecap="round" fill="none"/><path d="M196 292Q184 214 70 232" stroke="#fff" stroke-width="30" stroke-linecap="round" fill="none"/><ellipse cx="160" cy="232" rx="10" ry="12" fill="#EDB993"/><ellipse cx="70" cy="232" rx="10" ry="12" fill="#EDB993"/><rect x="54" y="190" width="28" height="10" rx="3" fill="#1FA3A8"/></svg>`;
+const robot=()=>`<svg viewBox="0 0 150 170" width="140" aria-hidden="true"><path d="M75 8v18" stroke="#6BC3CF" stroke-width="4" stroke-linecap="round"/><circle cx="75" cy="8" r="6" fill="#2EC4B6"/><rect x="25" y="26" width="100" height="72" rx="30" fill="#fff" stroke="#CFE3EC" stroke-width="2"/><rect x="36" y="42" width="78" height="40" rx="20" fill="#1B3A57"/><ellipse cx="58" cy="62" rx="9" ry="8" fill="none" stroke="#5DE6E6" stroke-width="4"/><ellipse cx="92" cy="62" rx="9" ry="8" fill="none" stroke="#5DE6E6" stroke-width="4"/><circle cx="19" cy="62" r="11" fill="#2FA5C7"/><circle cx="131" cy="62" r="11" fill="#2FA5C7"/><rect x="42" y="102" width="66" height="60" rx="24" fill="#fff" stroke="#CFE3EC" stroke-width="2"/><circle cx="75" cy="132" r="16" fill="#1FB58A"/><path d="M75 124v16M67 132h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M110 118q24-6 26-26" stroke="#CFE3EC" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M110 118q24-6 26-26" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/></svg>`;
+const swoosh=(w=250)=>`<svg viewBox="0 0 250 12" width="${w}" height="12" aria-hidden="true"><path d="M3 8C60 2 140 2 247 6" stroke="#1FB5A5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const thumb=(cat,w=30)=>{const h=w*1.25;const m={
+ tablets:`<rect x="3" y="4" width="26" height="32" rx="4" fill="#fff" stroke="#BCD2E0"/><path d="M3 24h26v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#3E92E0"/><rect x="8" y="9" width="16" height="9" rx="2" fill="#DCEEFF"/><circle cx="22" cy="30" r="3" fill="#fff"/>`,
+ capsules:`<rect x="3" y="4" width="26" height="32" rx="4" fill="#fff" stroke="#BCD2E0"/><rect x="3" y="24" width="26" height="12" rx="4" fill="#27A36F"/><g transform="rotate(-35 16 16)"><rect x="6" y="11" width="20" height="9" rx="4.5" fill="#F6C945"/><path d="M16 11h5a4.5 4.5 0 0 1 0 9h-5z" fill="#27A36F"/></g>`,
+ syrups:`<rect x="12" y="2" width="9" height="6" rx="1.5" fill="#6B4A2F"/><rect x="11" y="8" width="11" height="4" fill="#D79A55"/><rect x="5" y="12" width="23" height="25" rx="6" fill="#E9A257"/><rect x="8" y="20" width="17" height="11" rx="2" fill="#fff"/><path d="M11 24h11M11 27h8" stroke="#E9A257" stroke-width="1.5"/>`,
+ injections:`<rect x="9" y="3" width="15" height="6" rx="2" fill="#8E5CD6"/><rect x="10" y="9" width="13" height="26" rx="4" fill="#fff" stroke="#BCA6E5" stroke-width="1.5"/><rect x="10" y="20" width="13" height="15" rx="4" fill="#CDB6F3"/><path d="M13 15h7" stroke="#8E5CD6" stroke-width="1.5"/>`,
+ otc:`<rect x="3" y="4" width="26" height="32" rx="4" fill="#fff" stroke="#BCD2E0"/><path d="M8 28c0-8 5-12 14-12 0 8-5 13-12 12z" fill="#27A36F"/><path d="M9 28c2-4 4-6 8-8" stroke="#fff" stroke-width="1.4" fill="none"/>`}[cat]||'';
+ return `<svg viewBox="0 0 32 40" width="${w}" height="${h}" aria-hidden="true">${m}</svg>`};
+const catIcon=c=>({
+ all:`<svg viewBox="0 0 40 40" width="38" height="38"><rect x="5" y="5" width="13" height="13" rx="3" fill="#2F7FD1"/><rect x="22" y="5" width="13" height="13" rx="3" fill="#2F7FD1"/><rect x="5" y="22" width="13" height="13" rx="3" fill="#2F7FD1"/><rect x="22" y="22" width="13" height="13" rx="3" fill="#2F7FD1"/></svg>`,
+ tablets:`<svg viewBox="0 0 40 40" width="38" height="38"><circle cx="15" cy="23" r="11" fill="#fff" stroke="#6FA8E0" stroke-width="2"/><path d="M7 23h16" stroke="#6FA8E0" stroke-width="2"/><circle cx="26" cy="14" r="9" fill="#4C9BE8"/><path d="M19 14h14" stroke="#fff" stroke-width="2"/></svg>`,
+ capsules:`<svg viewBox="0 0 40 40" width="38" height="38"><g transform="rotate(-40 20 20)"><rect x="3" y="12" width="34" height="16" rx="8" fill="#F6C945"/><path d="M20 12h9a8 8 0 0 1 0 16h-9z" fill="#27A36F"/><rect x="7" y="15" width="16" height="3" rx="1.5" fill="#fff" opacity=".55"/></g></svg>`,
+ syrups:`<svg viewBox="0 0 40 40" width="38" height="38"><rect x="15" y="3" width="10" height="6" rx="2" fill="#6B4A2F"/><rect x="14" y="9" width="12" height="4" fill="#D79A55"/><rect x="8" y="13" width="24" height="25" rx="6" fill="#E9A257"/><rect x="11" y="21" width="18" height="11" rx="2" fill="#fff"/><path d="M14 25h12M14 28h8" stroke="#E9A257" stroke-width="1.6"/></svg>`,
+ injections:`<svg viewBox="0 0 40 40" width="38" height="38"><g transform="rotate(45 20 20)"><rect x="17" y="2" width="6" height="5" rx="1" fill="#8E5CD6"/><rect x="12" y="7" width="16" height="4" rx="2" fill="#8E5CD6"/><rect x="14" y="11" width="12" height="18" rx="2" fill="#fff" stroke="#8E5CD6" stroke-width="2"/><rect x="14" y="19" width="12" height="10" fill="#CDB6F3"/><path d="M20 29v9" stroke="#8E5CD6" stroke-width="2" stroke-linecap="round"/></g></svg>`,
+ otc:`<svg viewBox="0 0 40 40" width="38" height="38"><path d="M20 36V18" stroke="#1B8A62" stroke-width="3" stroke-linecap="round"/><path d="M20 20C8 20 6 10 8 5c8 0 14 4 12 15z" fill="#27A36F"/><path d="M20 24c10 0 13-8 11-14-8 0-14 4-11 14z" fill="#5CC595"/></svg>`
+}[c]);
+function packArt(m){const c={tablets:['#3E92E0','#DCEEFF'],capsules:['#27A36F','#D5F2E7'],syrups:['#E9A257','#FFE5C9'],injections:['#8E5CD6','#E9DCFF'],otc:['#27A36F','#D8F3E8']}[m.cat];
+ const nm=esc(m.short.length>13?m.short.slice(0,12)+'…':m.short);
+ let extra='';
+ if(m.cat==='tablets')extra=`<g transform="translate(112 88)">${tablet('#fff',34)}</g><g transform="translate(138 100)">${tablet('#F4F8FB',28)}</g>`;
+ if(m.cat==='capsules')extra=`<g transform="translate(104 92) rotate(-18)">${capsule('#F6C945','#27A36F',58)}</g>`;
+ if(m.cat==='syrups')return `<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="140" rx="70" ry="7" fill="#17324D" opacity=".08"/><rect x="78" y="8" width="44" height="22" rx="5" fill="#6B4A2F"/><rect x="82" y="30" width="36" height="14" fill="#D79A55"/><rect x="58" y="44" width="84" height="94" rx="18" fill="#E9A257"/><rect x="66" y="66" width="68" height="52" rx="8" fill="#fff"/><text x="100" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#17324D" font-family="Plus Jakarta Sans,sans-serif">${nm}</text><text x="100" y="104" text-anchor="middle" font-size="9" fill="#566C83" font-family="Plus Jakarta Sans,sans-serif">${esc(m.str)}</text></svg>`;
+ if(m.cat==='injections')return `<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="140" rx="70" ry="7" fill="#17324D" opacity=".08"/><rect x="24" y="40" width="110" height="92" rx="8" fill="#fff" stroke="#CDB6F3" stroke-width="2"/><rect x="24" y="96" width="110" height="36" rx="8" fill="#8E5CD6"/><text x="79" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#17324D" font-family="Plus Jakarta Sans,sans-serif">${nm}</text><text x="79" y="86" text-anchor="middle" font-size="9" fill="#566C83" font-family="Plus Jakarta Sans,sans-serif">${esc(m.str)}</text><rect x="132" y="38" width="44" height="14" rx="4" fill="#CDB6F3"/><rect x="138" y="52" width="32" height="76" rx="10" fill="#fff" stroke="#8E5CD6" stroke-width="2"/><rect x="138" y="86" width="32" height="42" rx="10" fill="#E9DCFF"/><path d="M146 66h16" stroke="#8E5CD6" stroke-width="2"/></svg>`;
+ return `<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="142" rx="80" ry="7" fill="#17324D" opacity=".08"/><path d="M126 26l36 12v92l-36-8z" fill="${c[1]}" stroke="#BCD2E0"/><rect x="26" y="26" width="100" height="96" rx="6" fill="#fff" stroke="#BCD2E0"/><path d="M26 96c20-14 40 8 62-4 14-8 26-6 38-2v32H26z" fill="${c[0]}"/><path d="M26 104c24-12 44 6 64-4 14-6 24-4 36 0v22H26z" fill="#fff" opacity=".25"/><text x="76" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#17324D" font-family="Plus Jakarta Sans,sans-serif">${nm}</text><text x="76" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="${c[0]}" font-family="Plus Jakarta Sans,sans-serif">${esc(m.str)}</text><rect x="46" y="76" width="60" height="4" rx="2" fill="${c[1]}"/>${extra}</svg>`}
+
+/* ---------- demo data (synthetic) ---------- */
+const NOW=new Date();
+const eom=n=>new Date(NOW.getFullYear(),NOW.getMonth()+n+1,0);
+const mk=(id,name,short,str,cat,ing,comp,tag,mrp,bc,uses,side,contra,batches,extra={})=>({id,name,short,str,cat,ing,comp,tag,mrp,bc,uses,side,contra,mfr:'Demo Pharma Ltd',pack:extra.pack||'Strip of 10',cls:extra.cls||'',batches:batches.map(b=>({no:b[0],exp:eom(b[1]),stock:b[2]}))});
+const MEDS=[
+ mk('para650','Paracetamol 650mg Tablet','Paracetamol','650 mg','tablets','paracetamol','Paracetamol 650 mg','Pain Relief & Fever Reducer',15,'8901000000011','Fever, Pain Relief','Nausea, Rash','Liver Disease',[['P2456',7,240],['P2310',1,40]],{pack:'Strip of 15'}),
+ mk('para500','Paracetamol 500mg Tablet','Paracetamol','500 mg','tablets','paracetamol','Paracetamol 500 mg','Pain Relief & Fever Reducer',12,'8901000000028','Fever, Pain Relief','Nausea, Rash','Liver Disease',[['P1988',9,300]],{pack:'Strip of 15'}),
+ mk('met500','Metformin 500mg Tablet','Metformin','500 mg','tablets','metformin','Metformin 500 mg','Blood Sugar Control',32,'8901000000035','Type 2 diabetes (as prescribed)','Nausea, Stomach upset','Kidney impairment',[['M7362',1,60],['M7401',10,180]]),
+ mk('cet10','Cetirizine 10mg Tablet','Cetirizine','10 mg','tablets','cetirizine','Cetirizine 10 mg','Antihistamine',18,'8901000000042','Allergic rhinitis, Itching','Drowsiness, Dry mouth','Severe kidney disease',[['C9821',9,150]]),
+ mk('azi500','Azithromycin 500mg Tablet','Azithromycin','500 mg','tablets','azithromycin','Azithromycin 500 mg','Antibiotic (prescription)',98,'8901000000059','Bacterial infections (as prescribed)','Nausea, Diarrhoea','Liver disease, macrolide allergy',[['Z5512',11,35]],{pack:'Strip of 3',cls:'macrolide'}),
+ mk('ibu400','Ibuprofen 400mg Tablet','Ibuprofen','400 mg','tablets','ibuprofen','Ibuprofen 400 mg','Pain & Inflammation',24,'8901000000066','Pain, Inflammation, Fever','Stomach upset, Heartburn','Stomach ulcer, Kidney disease',[['I3320',12,200]]),
+ mk('asp75','Aspirin 75mg Tablet','Aspirin','75 mg','tablets','aspirin','Aspirin 75 mg','Antiplatelet',9.5,'8901000000073','Blood-clot prevention (as prescribed)','Stomach upset, Bleeding risk','Active bleeding, Stomach ulcer',[['A7781',14,420]],{pack:'Strip of 14'}),
+ mk('amox500','Amoxicillin 500mg Capsule','Amoxicillin','500 mg','capsules','amoxicillin','Amoxicillin 500 mg','Antibiotic (prescription)',85,'8901000000080','Bacterial infections (as prescribed)','Diarrhoea, Rash','Penicillin allergy',[['AM4410',8,90]],{cls:'penicillin'}),
+ mk('omep20','Omeprazole 20mg Capsule','Omeprazole','20 mg','capsules','omeprazole','Omeprazole 20 mg','Acid Reducer',52,'8901000000097','Acidity, Heartburn','Headache, Nausea','Known hypersensitivity',[['O8830',15,160]]),
+ mk('vitd3','Vitamin D3 60000 IU Capsule','Vitamin D3','60K IU','capsules','cholecalciferol','Cholecalciferol 60000 IU','Vitamin Supplement',120,'8901000000103','Vitamin D deficiency (as advised)','Nausea (high doses)','High calcium levels',[['V1201',18,75]],{pack:'Strip of 4'}),
+ mk('ambr','Ambroxol Syrup 100ml','Ambroxol','30mg/5ml','syrups','ambroxol','Ambroxol 30 mg / 5 ml','Cough Expectorant',78,'8901000000110','Productive cough','Nausea, Stomach upset','Known hypersensitivity',[['S2201',10,48]],{pack:'Bottle 100 ml'}),
+ mk('parasyr','Paracetamol Syrup 60ml','Paracetamol','125mg/5ml','syrups','paracetamol','Paracetamol 125 mg / 5 ml','Pain Relief & Fever Reducer',38,'8901000000127','Fever, Pain Relief','Nausea, Rash','Liver Disease',[['PS1190',6,55]],{pack:'Bottle 60 ml'}),
+ mk('diclo','Diclofenac Injection 75mg/3ml','Diclofenac','75 mg/3 ml','injections','diclofenac','Diclofenac 75 mg / 3 ml','Pain & Inflammation',28,'8901000000134','Pain, Inflammation (clinician administered)','Injection-site pain, Stomach upset','Stomach ulcer, Kidney disease',[['D5502',12,40]],{pack:'Ampoule 3 ml'}),
+ mk('ondan','Ondansetron Injection 4mg','Ondansetron','4 mg/2 ml','injections','ondansetron','Ondansetron 4 mg / 2 ml','Anti-nausea',22,'8901000000141','Nausea, Vomiting (clinician administered)','Headache, Constipation','Known hypersensitivity',[['N6620',9,30]],{pack:'Ampoule 2 ml'}),
+ mk('ors','ORS Powder Orange 21g','ORS','21 g','otc','ors','Oral rehydration salts 21 g','Hydration Support',22,'8901000000158','Dehydration support','Nausea (rare)','Severe vomiting — seek care',[['R3301',14,250]],{pack:'Sachet 21 g'}),
+ mk('vitc','Vitamin C 500mg Chewable','Vitamin C','500 mg','otc','ascorbic acid','Ascorbic acid 500 mg','Vitamin Supplement',45,'8901000000165','Dietary supplement','Stomach upset (high doses)','Kidney stones history',[['VC7714',16,120]],{pack:'Strip of 15'}),
+ mk('thermo','Digital Thermometer','Thermometer','—','otc','device','Medical device','Body Temperature',150,'8901000000172','Body-temperature measurement','—','—',[['T0042',58,25]],{pack:'1 unit'}),
+];
+const MED=Object.fromEntries(MEDS.map(m=>[m.id,m]));
+const RULES=[
+ {id:'R1',a:'paracetamol',b:'azithromycin',sev:'High',text:'May increase liver risk when taken together.'},
+ {id:'R2',a:'ibuprofen',b:'aspirin',sev:'Moderate',text:'Taking an NSAID with aspirin may raise the risk of stomach irritation and bleeding.'},
+ {id:'R3',a:'cetirizine',b:'alcohol',sev:'Info',text:'May cause excessive drowsiness.'},
+ {id:'R4',a:'metformin',b:'iodinated contrast',sev:'Moderate',text:'Use with caution in kidney patients.'},
+];
+const SEV={Critical:4,High:3,Moderate:2,Info:1};
+const SRC='Pharmetix demo ruleset v0.1 (synthetic, prototype only)';
+const CUSTOMERS=[
+ {name:'Walk-in Customer',phone:'',addr:'',allergies:[]},
+ {name:'Ramesh Patel',phone:'90000 10001',addr:'Demo address, Ward 4',allergies:[]},
+ {name:'Meena Shah',phone:'90000 10002',addr:'Demo address, Ward 9',allergies:['penicillin']},
+ {name:'Kavita Desai',phone:'90000 10003',addr:'Demo address, Ward 2',allergies:['ibuprofen']},
+];
+const CATS=[['all','All','⌘A'],['tablets','Tablets'],['capsules','Capsules'],['syrups','Syrups'],['injections','Injections'],['otc','OTC']];
+const PAYS=[['Cash','cash'],['UPI','qr'],['Card','card'],['Digital Wallet','wallet'],['Credit','users'],['Other','dots']];
+const NAV=[['dashboard','Dashboard','home'],['billing','Billing (POS)','cart'],['quotations','Quotations','doc'],['inventory','Inventory','boxes'],['purchase','Purchase','truck'],['patients','Patients','users'],['reports','Reports','chart'],['ai-assistant','AI Assistant','spark'],['store-settings','Settings','gear']];
+
+/* ---------- state ---------- */
+const S={view:'dashboard',cat:'all',cart:[],sel:null,tab:'info',customer:CUSTOMERS[0],pay:'Cash',note:'',held:[],invoices:[],quotes:[],acks:{},audit:[],billNo:1043,qNo:201,cnNo:1,role:'Pharmacist',range:'month',confirmRm:-1,sidx:0,results:[],scanI:0};
+const USER='Isha Makwana';
+const bestBatch=m=>m.batches.filter(b=>b.exp>NOW&&b.stock>0).sort((a,b)=>a.exp-b.exp)[0];
+const batchOf=l=>MED[l.id].batches.find(b=>b.no===l.batch);
+const lineAmt=l=>r2(MED[l.id].mrp*l.qty*(1-l.disc/100));
+function calc(cart){const gross=r2(cart.reduce((s,l)=>s+MED[l.id].mrp*l.qty,0));const sub=r2(cart.reduce((s,l)=>s+lineAmt(l),0));const disc=r2(gross-sub);const gst=r2(sub*.12);return{qty:cart.reduce((s,l)=>s+l.qty,0),gross,disc,gst,total:r2(sub+gst)}}
+const expInfo=b=>{const d=(b.exp-NOW)/864e5;const lbl=String(b.exp.getMonth()+1).padStart(2,'0')+'/'+b.exp.getFullYear();return d<0?{lbl,cls:'bad',ic:'x',t:'Expired'}:d<=90?{lbl,cls:'near',ic:'clock',t:'Near expiry'}:{lbl,cls:'ok',ic:'check',t:'In date'}};
+const stockOf=m=>m.batches.filter(b=>b.exp>NOW).reduce((s,b)=>s+b.stock,0);
+const log=(type,detail)=>{S.audit.unshift({t:new Date(),user:USER,role:S.role,type,detail});$('#bellN').textContent=Math.min(99,3+S.audit.length)};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3200)}
+
+/* ---------- safety engine (deterministic, demo rules) ---------- */
+function alerts(cart=S.cart,cust=S.customer){
+ const out=[];const items=cart.map(l=>MED[l.id]);const has=i=>items.find(m=>m.ing===i);
+ RULES.forEach(r=>{const a=has(r.a),b=has(r.b);if(a&&b)out.push({key:'rule:'+r.id,sev:r.sev,type:'Drug interaction',title:`${cap(r.a)} + ${cap(r.b)}`,text:r.text,involved:[a.name,b.name]})});
+ const g={};items.forEach(m=>{(g[m.ing]=g[m.ing]||[]).push(m)});
+ Object.entries(g).forEach(([ing,l])=>{if(l.length>1&&ing!=='device')out.push({key:'dup:'+ing,sev:'Moderate',type:'Duplicate ingredient',title:`${cap(ing)} appears ${l.length}×`,text:`More than one product in this bill contains ${ing}. Check the combined daily amount before dispensing.`,involved:l.map(m=>m.name)})});
+ (cust.allergies||[]).forEach(al=>items.forEach(m=>{if(m.ing===al||m.cls===al)out.push({key:`alg:${al}:${m.id}`,sev:'Critical',type:'Allergy',title:`Allergy: ${cap(al)}`,text:`${cust.name} has a recorded ${al} allergy. ${m.name} is ${m.ing===al?'the same medicine':'in the '+al+' class'}.`,involved:[m.name,cust.name]})}));
+ return out.sort((a,b)=>SEV[b.sev]-SEV[a.sev]);
+}
+const needsAck=a=>SEV[a.sev]>=3;
+const pending=()=>alerts().filter(a=>needsAck(a)&&!S.acks[a.key]);
+const isPharm=()=>S.role==='Pharmacist';
+const sevPill=s=>`<span class="pill p-${s.toLowerCase()}">${s==='Info'?ic('info'):ic('warn')}${s==='Info'?'Info':s}</span>`;
+const sevIcon=s=>s==='Info'?`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#2F7FD1" stroke-width="2" stroke-linecap="round" aria-hidden="true">${P.info}</svg>`:`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="${s==='Moderate'?'#E99A2B':'#D94343'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P.warn}</svg>`;
+
+/* ---------- chrome ---------- */
+function paintChrome(){
+ $('#logo').innerHTML=logo(44);$('#shelfTop').innerHTML=shelf(900,120,7);
+ $('#avatar').innerHTML=`<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M5 40q1-10 15-11t15 11z" fill="#fff"/><path d="M15 30l5 8 5-8z" fill="#1FA3A8"/><ellipse cx="20" cy="17" rx="8.5" ry="9.5" fill="#EDB993"/><path d="M11 16c-1-9 6-12 10-11 6 1 9 5 8 11-2-5-5-6-9-6s-7 2-9 6z" fill="#2B1D1A"/><path d="M16 21q4 3 8 0" stroke="#B5524B" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
+ $('#side').innerHTML=NAV.map(([k,l,i])=>`<button class="nv" data-act="nav" data-v="${k}" ${S.view===k?'aria-current="page"':''} title="${l}">${ic(i)}<span class="lbl">${l}</span></button>`).join('')+
+  `<button class="nv" data-act="logout" title="Logout">${ic('power')}<span class="lbl">Logout</span></button>
+   <div class="sidepromo"><p>Your Health<em>Our Priority ♡</em></p><div class="art">${capsule('#2EC4B6','#2F7FD1',70,-25,'position:absolute;right:30px;bottom:30px')}${capsule('#FFB98A','#F6C945',58,18,'position:absolute;right:6px;bottom:4px')}${tablet('#fff',30,'position:absolute;right:60px;bottom:4px')}</div></div>`;
+}
+function nav(v){if(location.hash!=='#'+v)location.hash=v;else route()}
+function route(){const v=location.hash.slice(1);S.view=VIEWS[v]?v:'dashboard';S.confirmRm=-1;render()}
+function render(){paintChrome();$('#main').innerHTML=`<div class="view">${VIEWS[S.view]()}</div>`;if(S.view==='dashboard')drawChart();window.scrollTo({top:0})}
+const rerender=()=>{const y=window.scrollY;render();window.scrollTo({top:y})};
+
+/* ---------- dashboard ---------- */
+const RANGES={
+ today:{lbl:'Today',x:['9a','10a','11a','12p','1p','2p','3p','4p','5p','6p','7p','8p'],y:[1900,2400,3100,2600,2200,2800,3300,3800,4600,5200,4100,2750],bills:null,ch:[9,7,6,11]},
+ week:{lbl:'This Week',x:['Wed','Thu','Fri','Sat','Sun','Mon','Tue'],y:[24100,26800,23500,31200,28900,25600,27400],ch:[8,6,5,9]},
+ month:{lbl:'This Month',x:null,y:[6200,7100,6800,7300,8100,7600,5900,7400,8200,7900,6700,7800,8400,7100,6900,8100,8250],ch:[12,10,8,15]},
+};
+function chartSVG(r){
+ const R=RANGES[r],y=R.y,W=440,H=190,pl=44,pr=14,pt=14,pb=26;const max=Math.max(...y),top=Math.ceil(max*1.12/1000)*1000;
+ const X=i=>pl+(W-pl-pr)*(y.length===1?0:i/(y.length-1)),Y=v=>pt+(H-pt-pb)*(1-v/top);
+ const pts=y.map((v,i)=>[X(i),Y(v)]);
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+ const area=line+`L${X(y.length-1)} ${H-pb}L${X(0)} ${H-pb}Z`;
+ let g='';for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3EDF2"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="10.5" fill="#566C83">${v>=1000?(v/1000)+'k':v}</text>`}
+ const xs=R.x||y.map((_,i)=>`${i+1} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][NOW.getMonth()]}`);
+ const step=Math.ceil(y.length/6);let xl='';y.forEach((_,i)=>{if(i%step===0&&(y.length-1-i>=step/2||i===y.length-1))xl+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="#566C83">${xs[i]}</text>`});
+ const dots=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===y.length-1?5.5:3.2}" fill="${i===y.length-1?'#087E8B':'#fff'}" stroke="#087E8B" stroke-width="2"><title>${xs[i]}: ${inr0(y[i])}</title></circle>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Sales trend, ${R.lbl}. Total ${inr0(y.reduce((a,b)=>a+b,0))}"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EC4B6" stop-opacity=".35"/><stop offset="1" stop-color="#2EC4B6" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#087E8B" stroke-width="2.5" stroke-linejoin="round"/>${dots}${xl}</svg>`}
+function drawChart(){const R=RANGES[S.range];const tot=R.y.reduce((a,b)=>a+b,0);const bills=Math.round(tot/100.8),cust=Math.round(bills*.715),prof=Math.round(tot*.3369);
+ $('#salesBody').innerHTML=`<div class="sales"><div><div class="big tnum">${inr0(tot)} <span class="up">↑ ${R.ch[0]}%</span></div><div class="muted" style="margin:2px 0 6px">Total Sales</div>${chartSVG(S.range)}</div>
+ <div class="kpis"><div class="kpi"><span style="color:#2F7FD1">${ic('cart')}</span><div><small>Bills</small><b class="tnum">${bills.toLocaleString('en-IN')}</b><span class="up">↑ ${R.ch[1]}%</span></div></div>
+ <div class="kpi"><span style="color:#2F7FD1">${ic('users')}</span><div><small>Customers</small><b class="tnum">${cust.toLocaleString('en-IN')}</b><span class="up">↑ ${R.ch[2]}%</span></div></div>
+ <div class="kpi"><span style="color:#C98412">${ic('cash')}</span><div><small>Profit</small><b class="tnum">${inr0(prof)}</b><span class="up">↑ ${R.ch[3]}%</span></div></div></div></div>`}
+function donut(){const seg=[['In Stock',12458,'#23966A'],['Low Stock',842,'#E99A2B'],['Near Expiry',267,'#D94343'],['Out of Stock',136,'#9AA9BA']];const tot=seg.reduce((s,x)=>s+x[1],0);const R=58,C=2*Math.PI*R;let off=0,o='';
+ seg.forEach(s=>{const len=C*s[1]/tot;o+=`<circle cx="75" cy="75" r="${R}" fill="none" stroke="${s[2]}" stroke-width="16" stroke-dasharray="${Math.max(len-2,0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"/>`;off+=len});
+ const pct=Math.round(seg[0][1]/tot*100);
+ return `<div class="donutwrap"><svg viewBox="0 0 150 150" width="150" role="img" aria-label="${pct}% of SKUs in stock">${o}<text x="75" y="76" text-anchor="middle" font-size="28" font-weight="800" fill="#17324D" font-family="Plus Jakarta Sans,sans-serif">${pct}%</text><text x="75" y="95" text-anchor="middle" font-size="12" fill="#566C83" font-family="Plus Jakarta Sans,sans-serif">In Stock</text></svg><div class="legend">${seg.map(s=>`<div><i style="background:${s[2]}"></i>${s[0]}<span class="tnum">${s[1].toLocaleString('en-IN')}</span></div>`).join('')}</div></div>`}
+const TILES=[['billing','Billing','(POS)','t-blue','cart'],['inventory','Inventory','(Stock)','t-mint','boxes'],['purchase','Purchase','(Procurement)','t-peach','truck'],['patients','Patients','(Records)','t-lav','users'],['reports','Reports','(Analytics)','t-aqua','chart'],['ai-assistant','AI Assistant','(Ask MediSmart)','t-lav','spark']];
+function dashboard(){
+ const demoAlerts=[RULES[0],RULES[3],RULES[2]];
+ return `
+ <section class="hero" aria-label="Welcome"><div class="bg">${shelf(1400,300,11)}</div>
+  <div class="txt"><h1>Welcome Back!</h1><p>Healthy Choices. Better Tomorrow.</p><div class="swoosh">${swoosh(250)}</div>
+  <span class="badge">${ic('shield')}Your patients' health is our priority ${ic('heart')}</span></div>
+  <div class="doc">${pharmacist()}</div>
+  <div class="script">Care<br>in Every<br>Prescription</div>
+  <div class="cap" style="left:calc(50% - 40px);top:14px">${capsule('#2F9CE0','#2EC4B6',72,-48)}</div>
+  <div class="cap" style="left:calc(50% + 60px);top:150px">${capsule('#FFC9A3','#FFB07A',62,40)}</div>
+  <div class="cap" style="right:8px;bottom:18px">${capsule('#E94B4B','#2F7FD1',76,-38)}</div>
+ </section>
+ <section class="tiles" aria-label="Modules">${TILES.map(t=>`<button class="tile ${t[3]}" data-act="nav" data-v="${t[0]}"><svg class="ico bgi" viewBox="0 0 24 24" aria-hidden="true">${P[t[4]]}</svg>${ic(t[4],'big')}<span><b>${t[1]}</b><small>${t[2]}</small></span><span class="go">${ic('arrow')}</span></button>`).join('')}</section>
+ <section class="grid3">
+  <div class="card panel"><div class="phead"><h2>${ic('chart')}Sales Overview</h2><select class="sel" id="rangeSel" aria-label="Sales period">${Object.entries(RANGES).map(([k,v])=>`<option value="${k}" ${S.range===k?'selected':''}>${v.lbl}</option>`).join('')}</select></div><div id="salesBody"></div><p class="demo"><b>DEMO</b>Sample figures for the prototype, not real sales.</p></div>
+  <div class="card panel"><div class="phead"><h2>${ic('shield')}Medicine Safety Alert</h2><button class="lnk" data-act="audit">View All ${ic('arrow')}</button></div>
+   <div class="alist">${demoAlerts.map(r=>`<button class="arow s-${r.sev.toLowerCase()}" data-act="ruledetail" data-id="${r.id}">${sevIcon(r.sev)}<span><b>${cap(r.a)} + ${cap(r.b)}</b><small>${esc(r.text)}</small></span>${sevPill(r.sev)}</button>`).join('')}</div>
+   <p class="demo"><b>DEMO</b>Synthetic rules for the prototype. A licensed clinical source is not connected yet.</p></div>
+  <div class="card panel"><div class="phead"><h2>${ic('boxes')}Stock Status</h2><button class="lnk" data-act="nav" data-v="inventory">View Details ${ic('arrow')}</button></div>${donut()}<p class="demo"><b>DEMO</b>Sample counts.</p></div>
+ </section>
+ <section class="grid3b">
+  <div class="promo"><div class="art">${blister(190)}</div><div class="t"><h3>Smart Medicine<br>Better Care</h3><div style="margin-top:12px"><button class="btn" data-act="nav" data-v="inventory">Explore More ${ic('arrow')}</button></div></div></div>
+  <div class="card panel"><div class="phead"><h2>${ic('bolt')}Quick Actions</h2></div><div class="qa">
+   <button data-act="newbill"><span class="c" style="background:#E3EFFF;color:#2F7FD1">${ic('doc')}</span>New Bill</button>
+   <button data-act="addmed"><span class="c" style="background:#DDF3EC;color:#1B8A62">${ic('plus')}</span>Add Medicine</button>
+   <button data-act="checkint"><span class="c" style="background:#DDF3EC;color:#1B8A62">${ic('shield')}</span>Check Interaction</button>
+   <button data-act="nav" data-v="reports"><span class="c" style="background:#E3EFFF;color:#2F7FD1">${ic('chart')}</span>View Reports</button></div></div>
+  <div class="card panel help"><h3>Need Help?</h3><p>Ask MediSmart AI about medicine information or tips.</p><button class="btn pri" data-act="nav" data-v="ai-assistant">Chat Now ${ic('arrow')}</button><div class="art">${robot()}</div></div>
+ </section>`}
+
+/* ---------- billing ---------- */
+function detailPanel(){
+ const m=MED[S.sel];if(!m||!S.cart.some(l=>l.id===S.sel))return `<div class="card det"><div class="empty">${thumb('tablets',46)}<b>No medicine selected</b>Select a line in the bill to see product details, interactions and alternatives.</div></div>`;
+ let body='';
+ if(S.tab==='info')body=`<ul class="facts"><li>${ic('flask')}<span><b>Composition :</b> ${esc(m.comp)}</span></li><li>${ic('spark')}<span><b>Uses :</b> ${esc(m.uses)}</span></li><li>${ic('warn')}<span><b>Side Effects :</b> ${esc(m.side)}</span></li><li>${ic('shield')}<span><b>Contraindication :</b> ${esc(m.contra)}</span></li><li>${ic('boxes')}<span><b>Pack :</b> ${esc(m.pack)} · ${esc(m.mfr)}</span></li></ul>`;
+ if(S.tab==='inter'){const rs=RULES.filter(r=>r.a===m.ing||r.b===m.ing);body=rs.length?`<div class="slist" style="padding:6px 0">${rs.map(r=>{const o=r.a===m.ing?r.b:r.a;return `<button class="srow s-${r.sev.toLowerCase()}" data-act="ruledetail" data-id="${r.id}">${sevIcon(r.sev)}<span><b>With ${cap(o)}</b><small>${esc(r.text)}</small></span>${sevPill(r.sev)}</button>`}).join('')}</div>`:`<div class="empty" style="padding:16px"><b>No rules in the demo dataset</b>This does not mean the medicine is free of interactions.</div>`}
+ if(S.tab==='alt'){const al=MEDS.filter(x=>x.ing===m.ing&&x.id!==m.id);body=al.length?`<div class="slist" style="padding:6px 0">${al.map(x=>`<div class="srow" style="grid-template-columns:34px 1fr auto;border-color:#E0EBF1"><span>${thumb(x.cat,26)}</span><span><b>${esc(x.name)}</b><small class="muted">${inr(x.mrp)} · ${stockOf(x)} in stock</small></span><button class="btn sm" data-act="add" data-id="${x.id}">Add</button></div>`).join('')}</div>`:`<div class="empty" style="padding:16px"><b>No alternatives listed</b>No other product with this composition in the demo catalogue.</div>`}
+ const rs=RULES.filter(r=>r.a===m.ing||r.b===m.ing).sort((a,b)=>SEV[b.sev]-SEV[a.sev])[0];
+ let wl='';
+ if(rs){const o=rs.a===m.ing?rs.b:rs.a;const inBill=S.cart.some(l=>MED[l.id].ing===o);wl=`<div class="alertbox ${SEV[rs.sev]>=3?'':'mod'}"><h4>${ic('warn')}${inBill?'Interaction in this bill':'Drug Interaction Alert!'}</h4><p>${inBill?`<b>${cap(o)}</b> is also in this bill. ${esc(rs.text)}`:`Avoid taking with: <b>${cap(o)}</b><br>${esc(rs.text.replace(/\.$/,'').replace(/^May/,'(may')+(rs.text.startsWith('May')?')':''))}`}</p><button class="lnk" data-act="ruledetail" data-id="${rs.id}">View Details ${ic('arrow')}</button></div>`}
+ return `<div class="card det"><div class="top2"><div>${packArt(m)}</div><div><h3>${esc(m.name.replace(/ (Tablet|Capsule|Syrup|Injection)\b/,'\n$1').split('\n').join(' '))}</h3><div class="tg">${esc(m.tag)}</div></div></div>
+ <div class="tabs" role="tablist">${[['info','Info'],['inter','Interactions'],['alt','Alternatives']].map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}<p class="demo"><b>DEMO</b>Sample product information. Verify against an approved source before use.</p></div>${wl}`}
+function safetyPanel(){
+ const al=alerts();
+ if(!al.length)return `<div class="card" style="padding:12px 16px;display:flex;gap:10px;align-items:center"><span class="pill p-ok">${ic('check')}No alerts</span><span class="muted" style="font-size:13px">No demo rule matched this bill.</span></div>`;
+ return `<div class="card" style="padding:14px"><div class="phead" style="margin-bottom:8px"><h2 style="font-size:16px;display:flex;gap:8px;align-items:center">${ic('shield')}Bill safety checks</h2><button class="lnk" data-act="audit">Audit trail</button></div><div class="slist">${al.map(a=>`<button class="srow s-${a.sev.toLowerCase()}" data-act="alert" data-id="${esc(a.key)}">${sevIcon(a.sev)}<span><b>${esc(a.title)}</b><small>${esc(a.type)}</small></span>${S.acks[a.key]?`<span class="pill p-ok">${ic('check')}Reviewed</span>`:needsAck(a)?`<span class="pill p-pend">Review needed</span>`:sevPill(a.sev)}</button>`).join('')}</div></div>`}
+function waHref(){const t=calc(S.cart);return 'https://wa.me/?text='+encodeURIComponent(`Pharmetix · Main Store\nBill PMX-${S.billNo} (demo)\nItems: ${t.qty}\nTotal payable: ${inr(t.total)}`)}
+function billing(){
+ const t=calc(S.cart),pend=pending(),c=S.customer;
+ const rows=S.cart.map((l,i)=>{const m=MED[l.id],b=batchOf(l),e=expInfo(b);return `<tr class="${S.sel===l.id?'sel':''}" data-act="selline" data-id="${l.id}">
+  <td><div class="mname">${thumb(m.cat,28)}<span>${esc(m.name)}<small>${esc(m.comp)}</small></span></div></td>
+  <td><select aria-label="Batch for ${esc(m.short)}" data-chg="batch" data-i="${i}">${m.batches.map(x=>{const ex=expInfo(x);return `<option value="${x.no}" ${x.no===l.batch?'selected':''} ${ex.cls==='bad'||x.stock<1?'disabled':''}>${x.no} · ${x.stock} left${ex.cls==='bad'?' · expired':ex.cls==='near'?' · near exp.':''}</option>`}).join('')}</select></td>
+  <td><span class="exp ${e.cls}" title="${e.t}">${e.lbl} ${ic(e.ic)}<span class="sr">${e.t}</span></span></td>
+  <td class="r">${inr(m.mrp)}</td>
+  <td><div class="qty"><button data-act="qty" data-i="${i}" data-d="-1" aria-label="Decrease quantity">−</button><input type="number" min="1" max="${b.stock}" value="${l.qty}" data-chg="qty" data-i="${i}" aria-label="Quantity for ${esc(m.short)}"><button data-act="qty" data-i="${i}" data-d="1" aria-label="Increase quantity">+</button></div></td>
+  <td><select class="d" aria-label="Discount for ${esc(m.short)}" data-chg="disc" data-i="${i}">${[0,5,10,15,20].map(d=>`<option value="${d}" ${d===l.disc?'selected':''}>${d}%</option>`).join('')}</select></td>
+  <td class="r"><b>${inr(lineAmt(l))}</b></td>
+  <td class="r">${S.confirmRm===i?`<div class="cfm"><button class="btn red sm" data-act="rmyes" data-i="${i}">Remove</button><button class="btn sm" data-act="rmno">Keep</button></div>`:`<button class="icbtn" data-act="rm" data-i="${i}" aria-label="Remove ${esc(m.short)}">${ic('trash')}</button>`}</td></tr>`}).join('');
+ const quick=MEDS.filter(m=>(S.cat==='all'||m.cat===S.cat)&&stockOf(m)>0).slice(0,S.cat==='all'?7:8);
+ return `
+ <div class="h1row"><span style="color:var(--teal)">${ic('cart','big')}</span><h1>New Bill</h1>
+  <button class="chipsel" data-act="custmodal">${ic('user')}${esc(c.name)}${ic('chev')}</button>
+  <span class="pill p-pend" style="padding:6px 12px">Draft · PMX-${S.billNo}</span>
+  ${S.held.length?`<button class="chip" data-act="heldlist">${ic('pause')}Held bills (${S.held.length})</button>`:''}
+  <span class="spacer"></span><div class="datebox">${ic('cal')}${fmtDT(NOW)}</div></div>
+ <div class="pos"><div class="col">
+  <div class="cats" role="group" aria-label="Medicine categories">${CATS.map(([k,l,s])=>`<button class="cat c-${k}" data-act="cat" data-v="${k}" aria-pressed="${S.cat===k}">${catIcon(k)}<span>${l}</span>${s?`<small>(${s})</small>`:''}</button>`).join('')}</div>
+  <div class="card"><div class="tablewrap">${S.cart.length?`<table class="bill"><thead><tr><th>Medicine Name</th><th>Batch</th><th>Expiry</th><th class="r">MRP ₹</th><th>Qty</th><th>Disc %</th><th class="r">Amount ₹</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:`<div class="empty">${blister(120)}<b>This bill is empty</b>Search, scan a barcode or pick a medicine below to start.</div>`}</div>
+   <div class="quick"><small>${S.cat==='all'?'Quick add':CATS.find(c=>c[0]===S.cat)[1]}</small>${quick.map(m=>`<button class="chip" data-act="add" data-id="${m.id}">${thumb(m.cat,14)}${esc(m.short)} <span class="muted">${esc(m.str)}</span></button>`).join('')}</div></div>
+  <div class="payrow">
+   <div class="card panel cust"><h3>${ic('user')}Customer Details <button class="btn sm" style="margin-left:auto" data-act="custmodal">Change ${ic('chev')}</button></h3><div class="nm">${esc(c.name)}</div>
+    <dl><dt>Phone :</dt><dd>${esc(c.phone||'–')}</dd><dt>Address :</dt><dd>${esc(c.addr||'–')}</dd></dl>${c.allergies.length?`<div class="tags">${c.allergies.map(a=>`<span class="tag">Allergy: ${esc(a)}</span>`).join('')}</div>`:''}${S.note?`<p class="muted" style="margin:8px 0 0;font-size:12.5px">${ic('note')} ${esc(S.note)}</p>`:''}</div>
+   <div class="card panel totals"><dl><dt>Total Qty :</dt><dd>${t.qty}</dd><dt>Sub Total :</dt><dd>${inr(t.gross)}</dd><dt>Discount :</dt><dd>${inr(t.disc)}</dd><dt>GST (12%) :</dt><dd>${inr(t.gst)}</dd></dl><div class="pay"><span>Total Payable</span><b>${inr(t.total)}</b></div><small>Demo tax setting: GST 12% added on MRP. Confirm GST treatment with an adviser.</small></div>
+   <div class="card panel paym"><div class="paygrid" role="group" aria-label="Payment method">${PAYS.map(([k,i])=>`<button data-act="pay" data-v="${k}" aria-pressed="${S.pay===k}">${ic(i)}${k}</button>`).join('')}</div></div>
+  </div></div>
+  <div class="col">${detailPanel()}${safetyPanel()}
+   <button class="big-act pri" data-act="print" ${!S.cart.length||pend.length?'aria-disabled="true"':''}>${ic('print','')}Print Invoice</button>
+   <a class="big-act wa" href="${waHref()}" target="_blank" rel="noopener" data-act="share" ${!S.cart.length||pend.length?'aria-disabled="true"':''}>${ic('wa')}Share on WhatsApp</a>
+   ${pend.length?`<p class="gate">${ic('lock')} ${pend.length} alert${pend.length>1?'s need':' needs'} pharmacist review before this bill can be printed or shared.</p>`:''}</div></div>
+ <div class="card qbar"><button class="q" data-act="hold">${ic('pause')}Hold Bill</button><button class="q" data-act="quote">${ic('doc')}Quotation</button><button class="q" data-act="ret">${ic('ret')}Return</button><button class="q" data-act="addcust">${ic('uplus')}Add Customer</button><button class="q" data-act="disc">${ic('tag')}Apply Discount</button><button class="q" data-act="note">${ic('note')}Note</button>
+  <div class="tagline"><span style="display:flex;gap:6px;align-items:center">${capsule('#2EC4B6','#2F7FD1',52,-20)}${tablet('#fff',26)}${capsule('#FFB07A','#F6C945',44,20)}</span>Better Care. Healthier Tomorrow.</div></div>`}
+
+/* ---------- other views ---------- */
+function ph(title,txt,art,phase){return `<div class="card ph"><div>${art}</div><div><span class="pill p-info" style="background:#DCEEFF;color:#0E4C86">${phase}</span><h2 style="margin-top:10px">${title}</h2><p>${txt}</p><p class="muted" style="font-size:13px">This screen is not built in the prototype yet. The dashboard and billing screens are the working parts.</p></div></div>`}
+const VIEWS={
+ dashboard,billing,
+ quotations(){return `<div class="h1row"><h1>Quotations</h1></div><div class="card panel">${S.quotes.length?`<div class="scroll"><table class="dt"><thead><tr><th>No.</th><th>Customer</th><th>Items</th><th class="r">Total</th><th>Created</th><th></th></tr></thead><tbody>${S.quotes.map((q,i)=>`<tr><td><b>${q.no}</b></td><td>${esc(q.customer.name)}</td><td>${q.cart.length}</td><td class="r tnum">${inr(q.total)}</td><td>${fmtDT(q.t)}</td><td class="r"><button class="btn sm" data-act="qconv" data-i="${i}">Convert to bill</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('doc','big')}<b>No quotations yet</b>Build a bill, then choose Quotation to save it here. A quotation does not change stock.<button class="btn pri" data-act="nav" data-v="billing">Go to billing</button></div>`}</div>`},
+ inventory(){return `<div class="h1row"><h1>Inventory</h1><span class="muted">Live stock from demo batches. Sales and returns in this session update it.</span><span class="spacer"></span><button class="btn pri" data-act="addmed">${ic('plus')}Add medicine</button></div><div class="card panel scroll"><table class="dt"><thead><tr><th>Medicine</th><th>Batches</th><th class="r">In date stock</th><th>Status</th></tr></thead><tbody>${MEDS.map(m=>{const s=stockOf(m);return `<tr><td><div class="mname">${thumb(m.cat,26)}<span>${esc(m.name)}<small>${esc(m.bc)}</small></span></div></td><td>${m.batches.map(b=>{const e=expInfo(b);return `<span class="chip" style="margin:2px">${b.no} · ${b.stock} · ${e.lbl} ${ic(e.ic)}<span class="sr">${e.t}</span></span>`}).join('')}</td><td class="r tnum"><b>${s}</b></td><td>${s===0?'<span class="pill p-critical">Out of stock</span>':s<50?'<span class="pill p-moderate">Low stock</span>':'<span class="pill p-ok">OK</span>'}</td></tr>`}).join('')}</tbody></table></div>`},
+ purchase(){return ph('Purchase','Suppliers, purchase orders, goods receipt, purchase invoices and returns, with stock updates on receipt.',`<div style="width:150px">${blister(150)}</div>`,'Phase 2')},
+ patients(){return `<div class="h1row"><h1>Patients</h1><span class="muted">Demo customers. Recorded allergies feed the bill safety checks.</span></div><div class="card panel scroll"><table class="dt"><thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Recorded allergies</th></tr></thead><tbody>${CUSTOMERS.slice(1).map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.addr)}</td><td>${c.allergies.length?c.allergies.map(a=>`<span class="tag">${esc(a)}</span>`).join(' '):'<span class="muted">None recorded</span>'}</td></tr>`).join('')}</tbody></table></div>`},
+ reports(){const tot=S.invoices.reduce((s,i)=>s+i.total,0);return `<div class="h1row"><h1>Reports</h1><span class="muted">This session only. Complete a sale in Billing to see it here.</span></div><div class="kcards"><div class="card kc"><small>Invoices</small><b>${S.invoices.length}</b></div><div class="card kc"><small>Sales (incl. GST)</small><b class="tnum">${inr(tot)}</b></div><div class="card kc"><small>Quotations</small><b>${S.quotes.length}</b></div><div class="card kc"><small>Audit events</small><b>${S.audit.length}</b></div></div><div class="card panel">${S.invoices.length?`<div class="scroll"><table class="dt"><thead><tr><th>Invoice</th><th>Customer</th><th>Payment</th><th class="r">Total</th><th>Time</th></tr></thead><tbody>${S.invoices.map(i=>`<tr><td><b>${i.no}</b></td><td>${esc(i.customer.name)}</td><td>${i.pay}</td><td class="r tnum">${inr(i.total)}</td><td>${fmtDT(i.t)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('chart','big')}<b>No completed sales yet</b></div>`}</div>`},
+ 'ai-assistant'(){return ph('AI Assistant','MediSmart will explain source-backed medicine information and alerts in plain language. Interaction detection stays rule-based and is never decided by the AI.',`<div>${robot()}</div>`,'Phase 5')},
+ 'store-settings'(){return ph('Settings','Organisation, branches, users, roles, taxes, printers and integrations.',`<div style="color:var(--teal)"><svg class="ico" style="width:90px;height:90px;stroke-width:1.2" viewBox="0 0 24 24">${P.gear}</svg></div>`,'Phase 1')},
+};
+
+/* ---------- modals ---------- */
+function modal(title,body,foot='',wide=false){$('#modal').innerHTML=`<div class="scrim" data-scrim><div class="dlg ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h3>${esc(title)}</h3><button class="x" data-act="close" aria-label="Close">${ic('x')}</button></header><div class="dlg-b">${body}</div>${foot?`<footer>${foot}</footer>`:''}</div></div>`;const f=$('#modal .dlg input,#modal .dlg select,#modal .dlg textarea,#modal .dlg footer button,#modal .x');f&&f.focus()}
+const closeModal=()=>{$('#modal').innerHTML=''};
+function alertModal(a){const done=S.acks[a.key];
+ modal(a.type,`<div style="display:flex;gap:10px;align-items:center">${sevPill(a.sev)}<b style="font-size:18px">${esc(a.title)}</b></div><p style="margin:0">${esc(a.text)}</p>
+ <dl class="kv"><dt>Involved</dt><dd>${a.involved.map(esc).join(' · ')}</dd><dt>Source</dt><dd>${SRC}</dd><dt>Evidence</dt><dd>Placeholder. No licensed clinical evidence is attached in this prototype.</dd><dt>Data certainty</dt><dd>Demo data (not confirmed)</dd><dt>Data version</dt><dd>demo-0.1</dd></dl>
+ ${needsAck(a)?(done?`<p class="pill p-ok" style="align-self:flex-start">${ic('check')}Reviewed: ${esc(done.reason)} · ${esc(done.by)}</p>`:isPharm()?`<div class="fld"><label for="ackR">Review outcome</label><select id="ackR"><option>Clinically reviewed, dispense with counselling</option><option>Prescriber confirmed the combination</option><option>Alternative offered and accepted</option></select></div><div class="fld"><label for="ackN">Note (optional)</label><textarea id="ackN"></textarea></div>`:`<p class="gate">${ic('lock')} Only a pharmacist can review this alert. Switch role from the user menu (demo).</p>`):'<p class="muted" style="margin:0">Informational. No review is required.</p>'}`,
+ `<button class="btn" data-act="close">Close</button>${needsAck(a)&&!done&&isPharm()?`<button class="btn pri" data-act="ack" data-id="${esc(a.key)}">Record review</button>`:''}`)}
+function ruleModal(r){alertModal({key:'rule:'+r.id,sev:r.sev,type:'Drug interaction',title:`${cap(r.a)} + ${cap(r.b)}`,text:r.text,involved:[cap(r.a),cap(r.b)]})}
+function invoiceHTML(kind,no,cart,cust,t,pay){return `<div class="sheet"><div class="hd"><div><b style="font-size:18px">Pharmetix · Main Store</b><div class="muted">Demo store address · ${kind==='Quotation'?'Valid for 7 days':'Demo invoice, not a valid tax invoice'}</div></div><div style="text-align:right"><b>${kind} ${no}</b><div class="muted">${fmtDT(new Date())}</div></div></div>
+ <div style="margin-bottom:8px"><b>${esc(cust.name)}</b> ${cust.phone?'· '+esc(cust.phone):''}</div>
+ <div class="scroll"><table><thead><tr><th>Item</th><th>Batch</th><th>Exp</th><th class="r">Qty</th><th class="r">MRP</th><th class="r">Disc</th><th class="r">Amount</th></tr></thead><tbody>${cart.map(l=>`<tr><td>${esc(MED[l.id].name)}</td><td>${l.batch}</td><td>${expInfo(batchOf(l)).lbl}</td><td class="r">${l.qty}</td><td class="r">${inr(MED[l.id].mrp)}</td><td class="r">${l.disc}%</td><td class="r">${inr(lineAmt(l))}</td></tr>`).join('')}</tbody></table></div>
+ <div class="tot"><span>Sub total</span><span class="r">${inr(t.gross)}</span><span>Discount</span><span class="r">${inr(t.disc)}</span><span>GST 12%</span><span class="r">${inr(t.gst)}</span><b>Total</b><b class="r">${inr(t.total)}</b></div>
+ ${pay?`<p style="margin:10px 0 0">Payment: <b>${pay}</b></p>`:''}${S.note?`<p class="muted" style="margin:6px 0 0">Note: ${esc(S.note)}</p>`:''}</div>`}
+function copyCart(){return S.cart.map(l=>({...l}))}
+function resetBill(){S.cart=[];S.acks={};S.note='';S.pay='Cash';S.customer=CUSTOMERS[0];S.sel=null;S.confirmRm=-1}
+function addMedModal(){
+ modal('Add medicine',`<div class="fld"><label for="mn">Medicine name</label><input id="mn" placeholder="e.g. Pantoprazole 40mg Tablet" autocomplete="off"></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fld"><label for="mt">Category</label><select id="mt">${CATS.slice(1).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div><div class="fld"><label for="mg">Strength</label><input id="mg" placeholder="40 mg" autocomplete="off"></div>
+ <div class="fld"><label for="mi">Active ingredient</label><input id="mi" placeholder="pantoprazole" autocomplete="off"></div><div class="fld"><label for="mcmp">Composition (optional)</label><input id="mcmp" placeholder="Pantoprazole 40 mg" autocomplete="off"></div>
+ <div class="fld"><label for="mp">MRP (₹)</label><input id="mp" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="fld"><label for="mc">Barcode (optional)</label><input id="mc" inputmode="numeric" autocomplete="off"></div></div>
+ <b>First batch</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px"><div class="fld"><label for="mb">Batch no.</label><input id="mb" autocomplete="off"></div><div class="fld"><label for="me">Expiry</label><input id="me" type="month"></div><div class="fld"><label for="ms">Stock</label><input id="ms" type="number" min="0" inputmode="numeric"></div></div>
+ <p class="demo">The active ingredient is what the demo safety rules match on. Clinical details can be added once a licensed data source is connected.</p>`,
+ '<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="savemed">Save medicine</button>')}
+function custModal(){modal('Select customer',`${CUSTOMERS.map((c,i)=>`<button class="opt" data-act="pick" data-i="${i}" ${c===S.customer?'aria-current="true"':''}><span class="avatar" style="background:var(--powder)">${ic('user')}</span><span><b>${esc(c.name)}</b><br><small class="muted">${esc(c.phone||'No phone')}${c.allergies.length?' · Allergy: '+c.allergies.map(esc).join(', '):''}</small></span></button>`).join('')}<button class="btn" data-act="addcust" style="align-self:flex-start">${ic('uplus')}Add new customer</button><p class="demo"><b>DEMO</b>Sample customers with synthetic phone numbers.</p>`)}
+function addCustModal(){modal('Add customer',`<div class="fld"><label for="cn">Name</label><input id="cn" autocomplete="off"></div><div class="fld"><label for="cp">Phone</label><input id="cp" inputmode="tel" autocomplete="off"></div><div class="fld"><label for="ca">Address</label><input id="ca" autocomplete="off"></div><div class="fld"><label for="cal">Recorded allergy (optional)</label><select id="cal"><option value="">None recorded</option><option value="penicillin">Penicillin</option><option value="ibuprofen">Ibuprofen</option><option value="aspirin">Aspirin</option></select></div><p class="demo">Collect only what is needed, with consent.</p>`,`<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="savecust">Save customer</button>`)}
+function auditModal(){modal('Audit trail',S.audit.length?`<div class="scroll"><table class="dt"><thead><tr><th>Time</th><th>User</th><th>Event</th></tr></thead><tbody>${S.audit.map(e=>`<tr><td style="white-space:nowrap">${fmtDT(e.t)}</td><td>${esc(e.user)}<br><small class="muted">${esc(e.role)}</small></td><td><b>${esc(e.type)}</b><br>${esc(e.detail)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('list','big')}<b>No events yet</b>Reviews, sales, returns and stock changes are recorded here.</div>`,'<button class="btn" data-act="close">Close</button>',true)}
+function checkIntModal(){const opts=[...MEDS.filter(m=>m.ing!=='device').map(m=>`<option value="${m.ing}">${esc(m.name)}</option>`),'<option value="alcohol">Alcohol</option>','<option value="iodinated contrast">Iodinated contrast dye</option>'];
+ modal('Check interaction',`<div class="fld"><label for="ia">First item</label><select id="ia" data-chg="ichk">${opts.join('')}</select></div><div class="fld"><label for="ib">Second item</label><select id="ib" data-chg="ichk">${opts.join('')}</select></div><div id="ires"></div><p class="demo"><b>DEMO</b>Checks the synthetic demo rules only.</p>`,'<button class="btn" data-act="close">Close</button>');
+ $('#ib').selectedIndex=4;runIChk()}
+function runIChk(){const a=$('#ia').value,b=$('#ib').value,o=$('#ires');if(!o)return;
+ if(a===b){o.innerHTML=`<div class="alertbox mod"><h4>${ic('warn')}Duplicate ingredient</h4><p>Both selections are the same ingredient (${cap(a)}).</p></div>`;return}
+ const r=RULES.find(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));
+ o.innerHTML=r?`<div class="srow s-${r.sev.toLowerCase()}" style="grid-template-columns:30px 1fr auto">${sevIcon(r.sev)}<span><b>${cap(r.a)} + ${cap(r.b)}</b><small>${esc(r.text)}</small></span>${sevPill(r.sev)}</div><p class="muted" style="margin:6px 0 0;font-size:12.5px">Source: ${SRC}</p>`:`<div class="empty" style="padding:14px"><b>No rule found in the demo dataset</b>This does not mean the combination is safe. Ask a pharmacist.</div>`}
+function heldModal(){modal('Held bills',S.held.map((h,i)=>`<button class="opt" data-act="resume" data-i="${i}"><span class="avatar" style="background:var(--powder)">${ic('pause')}</span><span><b>${esc(h.customer.name)}</b><br><small class="muted">${h.cart.length} item${h.cart.length>1?'s':''} · ${inr(calc(h.cart).total)} · held ${fmtDT(h.t)}</small></span></button>`).join(''))}
+function retModal(){
+ if(!S.invoices.length){modal('Return',`<div class="empty">${ic('ret','big')}<b>No invoices to return against</b>Complete a sale in this session first. Returns restore the batch stock and create a credit note.</div>`,'<button class="btn" data-act="close">Close</button>');return}
+ const i0=S.invoices[0];modal('Return',`<div class="fld"><label for="rinv">Invoice</label><select id="rinv" data-chg="rinv">${S.invoices.map((v,i)=>`<option value="${i}">${v.no} · ${esc(v.customer.name)} · ${inr(v.total)}</option>`).join('')}</select></div><div id="rlines"></div><div class="fld"><label for="rreason">Reason</label><select id="rreason"><option>Wrong item dispensed</option><option>Customer changed mind</option><option>Doctor changed prescription</option><option>Damaged / near expiry</option></select></div>`,'<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="doret">Process return</button>');rLines()}
+function rLines(){const v=S.invoices[+$('#rinv').value];$('#rlines').innerHTML=`<table class="dt">${v.lines.map((l,i)=>{const left=l.qty-(l.ret||0);return `<tr><td>${esc(MED[l.id].name)}<br><small class="muted">Batch ${l.batch} · sold ${l.qty}${l.ret?`, returned ${l.ret}`:''}</small></td><td class="r"><input type="number" min="0" max="${left}" value="0" ${left?'':'disabled'} data-rq="${i}" style="width:64px;padding:6px;border:1px solid #CFDDE6;border-radius:8px" aria-label="Return quantity for ${esc(MED[l.id].short)}"></td></tr>`}).join('')}</table>`}
+function sheetModal(kind){
+ const t=calc(S.cart),no=kind==='Quotation'?'QTN-'+S.qNo:'PMX-'+S.billNo;
+ modal(kind+' preview',invoiceHTML(kind,no,S.cart,S.customer,t,kind==='Invoice'?S.pay:''),kind==='Invoice'?`<button class="btn" data-act="close">Back</button><span class="muted" style="align-self:center;font-size:12px">Printer not connected in this prototype</span><button class="btn pri" data-act="complete">Complete sale</button>`:`<button class="btn" data-act="close">Back</button><button class="btn pri" data-act="savequote">Save quotation</button>`,true)}
+
+/* ---------- actions ---------- */
+function addItem(id,silent){
+ const m=MED[id],ex=S.cart.find(l=>l.id===id);
+ if(ex){const b=batchOf(ex);if(ex.qty<b.stock){ex.qty++;toast(`${m.short} ${m.str}: quantity is now ${ex.qty}`)}else toast(`Only ${b.stock} in stock for batch ${b.no}`);}
+ else{const b=bestBatch(m);if(!b){toast(`${m.name} is out of stock or expired`);return}S.cart.push({id,batch:b.no,qty:1,disc:0});if(!silent)toast(`Added ${m.name}`)}
+ S.sel=id;S.tab='info';log('Bill line',`${m.name} added to PMX-${S.billNo}`);
+ if(S.view!=='billing')nav('billing');else rerender();
+}
+function search(q){
+ q=q.trim().toLowerCase();let l=MEDS.filter(m=>S.cat==='all'||m.cat===S.cat);
+ if(q){l=l.filter(m=>[m.name,m.comp,m.bc,m.mfr,m.ing].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q)))}
+ S.results=l.slice(0,8);S.sidx=0;const box=$('#sres');
+ box.innerHTML=(q?'':`<h6>${S.cat==='all'?'Frequently sold':CATS.find(c=>c[0]===S.cat)[1]}</h6>`)+(S.results.length?S.results.map((m,i)=>{const s=stockOf(m);return `<button class="sr-row ${s?'':'off'}" role="option" aria-selected="${i===0}" data-act="add" data-id="${m.id}">${thumb(m.cat,26)}<span><b>${esc(m.name)}</b><small>${esc(m.comp)} · ${esc(m.bc)}</small></span><span class="r">${inr(m.mrp)}<small>${s?s+' in stock':'Out of stock'}</small></span></button>`}).join(''):`<div class="empty" style="padding:18px"><b>No match</b>Try a brand, composition or barcode.</div>`);
+ box.hidden=false;$('#q').setAttribute('aria-expanded','true')}
+const hideSearch=()=>{$('#sres').hidden=true;$('#q').setAttribute('aria-expanded','false')};
+const setSel=()=>{[...document.querySelectorAll('#sres .sr-row')].forEach((e,i)=>{e.setAttribute('aria-selected',i===S.sidx);if(i===S.sidx)e.scrollIntoView({block:'nearest'})})};
+
+const ACT={
+ nav:d=>nav(d.v),close:()=>closeModal(),
+ logout:()=>toast('Demo session: there is no sign-in in this prototype'),
+ store:()=>toast('Main Store is the only branch in the demo'),
+ usermenu(){const m=$('#umenu');if(!m.hidden){m.hidden=true;return}m.innerHTML=`<p>Role (demo). Only a pharmacist can review serious alerts.</p>${['Pharmacist','Billing operator'].map(r=>`<button role="menuitemradio" aria-checked="${S.role===r}" data-act="role" data-v="${r}">${r}${S.role===r?ic('check'):''}</button>`).join('')}`;m.hidden=false},
+ role(d){S.role=d.v;$('#roleLbl').textContent=d.v;$('#umenu').hidden=true;toast('Role: '+d.v);if(S.view==='billing')rerender()},
+ scan(){const l=MEDS.filter(m=>stockOf(m)>0&&m.ing!=='device');const m=l[S.scanI++%l.length];toast('Scanned demo barcode '+m.bc);addItem(m.id,true)},
+ add(d){hideSearch();$('#q').value='';addItem(d.id)},
+ cat(d){S.cat=d.v;rerender()},
+ selline(d,e){if(e.target.closest('select,input,button'))return;S.sel=d.id;S.tab='info';rerender()},
+ tab(d){S.tab=d.v;rerender()},
+ qty(d){const l=S.cart[+d.i],b=batchOf(l);const n=l.qty+ +d.d;if(n<1)return;if(n>b.stock){toast(`Only ${b.stock} in stock for batch ${b.no}`);return}l.qty=n;rerender()},
+ rm(d){S.confirmRm=+d.i;rerender()},rmno(){S.confirmRm=-1;rerender()},
+ rmyes(d){const l=S.cart.splice(+d.i,1)[0];S.confirmRm=-1;log('Bill line',`${MED[l.id].name} removed from PMX-${S.billNo}`);if(S.sel===l.id)S.sel=S.cart[0]?.id||null;rerender()},
+ pay(d){S.pay=d.v;rerender()},
+ alert(d){const a=alerts().find(x=>x.key===d.id);a&&alertModal(a)},
+ ruledetail(d){ruleModal(RULES.find(r=>r.id===d.id))},
+ ack(d){const a=alerts().find(x=>x.key===d.id);if(!a||!isPharm())return;const reason=$('#ackR').value;S.acks[a.key]={reason,by:USER};log('Safety review',`${a.title}: ${reason}${$('#ackN').value?' ('+$('#ackN').value+')':''}`);closeModal();toast('Review recorded');rerender()},
+ audit(){auditModal()},
+ print(d,e){if(!S.cart.length){toast('Add a medicine first');return}if(pending().length){toast('Pharmacist review needed before printing');return}sheetModal('Invoice')},
+ share(d,e){if(!S.cart.length||pending().length){e.preventDefault();toast(S.cart.length?'Pharmacist review needed before sharing':'Add a medicine first');return}log('Invoice shared',`PMX-${S.billNo} via WhatsApp link`)},
+ complete(){
+  const bad=S.cart.find(l=>l.qty>batchOf(l).stock);if(bad){toast('Stock changed. Check quantities.');return}
+  const t=calc(S.cart),no='PMX-'+S.billNo;S.cart.forEach(l=>{batchOf(l).stock-=l.qty});
+  S.invoices.unshift({no,t:new Date(),customer:S.customer,pay:S.pay,total:t.total,lines:S.cart.map(l=>({id:l.id,batch:l.batch,qty:l.qty,disc:l.disc,ret:0}))});
+  log('Sale completed',`${no} · ${inr(t.total)} · ${S.pay} · stock updated`);S.billNo++;resetBill();closeModal();toast(`${no} saved. Stock updated.`);rerender()},
+ hold(){if(!S.cart.length){toast('Nothing to hold');return}S.held.push({cart:copyCart(),customer:S.customer,note:S.note,pay:S.pay,acks:{...S.acks},t:new Date()});log('Bill held',`PMX-${S.billNo}`);resetBill();toast('Bill held');rerender()},
+ heldlist(){heldModal()},
+ resume(d){if(S.cart.length)S.held.push({cart:copyCart(),customer:S.customer,note:S.note,pay:S.pay,acks:{...S.acks},t:new Date()});const h=S.held.splice(+d.i,1)[0];S.cart=h.cart;S.customer=h.customer;S.note=h.note;S.pay=h.pay;S.acks=h.acks;S.sel=S.cart[0]?.id||null;closeModal();rerender()},
+ quote(){if(!S.cart.length){toast('Add a medicine first');return}sheetModal('Quotation')},
+ savequote(){const t=calc(S.cart),no='QTN-'+S.qNo++;S.quotes.unshift({no,cart:copyCart(),customer:S.customer,total:t.total,t:new Date()});log('Quotation saved',`${no} · ${inr(t.total)}`);closeModal();toast(`${no} saved. Stock is unchanged.`)},
+ qconv(d){const q=S.quotes[+d.i];S.cart=q.cart.map(l=>({...l}));S.customer=q.customer;S.acks={};S.sel=S.cart[0]?.id||null;log('Quotation converted',q.no);nav('billing')},
+ ret(){retModal()},
+ doret(){const v=S.invoices[+$('#rinv').value];let amt=0,n=0;document.querySelectorAll('[data-rq]').forEach(i=>{const q=Math.max(0,Math.min(+i.value||0,+i.max));if(!q)return;const l=v.lines[+i.dataset.rq];l.ret=(l.ret||0)+q;const b=MED[l.id].batches.find(b=>b.no===l.batch);b.stock+=q;amt+=r2(MED[l.id].mrp*q*(1-l.disc/100)*1.12);n+=q});
+  if(!n){toast('Enter a quantity to return');return}const cn='CN-'+S.cnNo++;log('Return processed',`${cn} against ${v.no} · ${n} unit(s) back in stock · ${inr(amt)}`);closeModal();toast(`${cn} created. Stock restored.`);if(S.view==='billing')rerender()},
+ custmodal(){custModal()},pick(d){S.customer=CUSTOMERS[+d.i];S.acks={};closeModal();rerender()},
+ addcust(){addCustModal()},
+ savecust(){const n=$('#cn').value.trim();if(!n){toast('Enter a name');$('#cn').focus();return}const al=$('#cal').value;const c={name:n,phone:$('#cp').value.trim(),addr:$('#ca').value.trim(),allergies:al?[al]:[]};CUSTOMERS.push(c);S.customer=c;S.acks={};log('Customer added',n);closeModal();toast('Customer added');if(S.view!=='billing')nav('billing');else rerender()},
+ disc(){modal('Apply discount',`<div class="fld"><label for="dp">Discount for all lines</label><select id="dp">${[0,5,10,15,20].map(d=>`<option value="${d}">${d}%</option>`).join('')}</select></div><p class="demo">Maximum 20% without manager approval (demo setting).</p>`,'<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="dodisc">Apply</button>')},
+ dodisc(){const v=+$('#dp').value;S.cart.forEach(l=>l.disc=v);log('Discount',`${v}% applied to all lines of PMX-${S.billNo}`);closeModal();rerender()},
+ note(){modal('Bill note',`<div class="fld"><label for="nt">Note</label><textarea id="nt">${esc(S.note)}</textarea></div>`,'<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="savenote">Save note</button>')},
+ savenote(){S.note=$('#nt').value.trim();closeModal();rerender()},
+ newbill(){nav('billing')},
+ addmed(){addMedModal()},
+ savemed(){
+  const v=i=>$('#'+i).value.trim(),name=v('mn'),ing=v('mi').toLowerCase(),mrp=parseFloat(v('mp')),stock=parseInt(v('ms'),10),bno=v('mb'),bc=v('mc'),ex=v('me');
+  const err=!name?['mn','Enter the medicine name']:!ing?['mi','Enter the active ingredient (used for safety checks)']:!(mrp>0)?['mp','Enter an MRP above 0']:!bno?['mb','Enter a batch number']:!(stock>=0)?['ms','Enter the stock quantity']:!ex?['me','Choose the batch expiry month']:MEDS.some(m=>m.bc===bc&&bc)?['mc','This barcode already exists']:MEDS.some(m=>m.name.toLowerCase()===name.toLowerCase())?['mn','This medicine is already in the catalogue']:null;
+  if(err){toast(err[1]);$('#'+err[0]).focus();return}
+  const [y,mo]=ex.split('-').map(Number),cat=v('mt'),str=v('mg')||'—';
+  const m={id:'u'+Date.now(),name,short:name.split(' ')[0],str,cat,ing,comp:v('mcmp')||cap(ing)+' '+str,tag:'Added by you',mrp:r2(mrp),bc:bc||'—',uses:'Not recorded',side:'Not recorded',contra:'Not recorded',mfr:'—',pack:'—',cls:'',batches:[{no:bno,exp:new Date(y,mo,0),stock}]};
+  MEDS.push(m);MED[m.id]=m;log('Medicine added',`${name} · batch ${bno} · ${stock} units`);closeModal();toast(`${name} added to the catalogue`);if(S.view==='inventory')rerender()},
+ checkint(){checkIntModal()},
+};
+document.addEventListener('click',e=>{
+ if(e.target.matches('[data-scrim]')){closeModal();return}
+ const um=$('#umenu');if(!um.hidden&&!e.target.closest('.user'))um.hidden=true;
+ const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(!f)return;
+ if(el.matches('[aria-disabled=true]')){e.preventDefault();ACT[el.dataset.act==='share'?'share':'print']({}, e);return}
+ f(el.dataset,e);
+});
+document.addEventListener('change',e=>{
+ const t=e.target,k=t.dataset.chg;
+ if(t.id==='rangeSel'){S.range=t.value;drawChart();return}
+ if(t.dataset.rq!==undefined)return;
+ if(!k)return;
+ if(k==='ichk'){runIChk();return}
+ if(k==='rinv'){rLines();return}
+ const l=S.cart[+t.dataset.i];if(!l)return;
+ if(k==='batch'){const b=MED[l.id].batches.find(b=>b.no===t.value);l.batch=b.no;if(l.qty>b.stock){l.qty=b.stock;toast(`Quantity reduced to ${b.stock} (batch stock)`)}}
+ if(k==='qty'){const b=batchOf(l);let n=Math.floor(+t.value)||1;if(n>b.stock){n=b.stock;toast(`Only ${b.stock} in stock for batch ${b.no}`)}l.qty=Math.max(1,n)}
+ if(k==='disc')l.disc=+t.value;
+ rerender();
+});
+document.addEventListener('keydown',e=>{
+ const q=$('#q');
+ if(e.key==='Escape'){if($('#modal').innerHTML){closeModal();return}hideSearch();$('#umenu').hidden=true;if(document.activeElement===q)q.blur();return}
+ if(e.target===q){
+  if(e.key==='ArrowDown'){e.preventDefault();if($('#sres').hidden)search(q.value);else{S.sidx=Math.min(S.sidx+1,S.results.length-1);setSel()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();S.sidx=Math.max(S.sidx-1,0);setSel()}
+  else if(e.key==='Enter'){e.preventDefault();const v=q.value.trim();const bc=MEDS.find(m=>m.bc===v);const m=bc||S.results[S.sidx];if(m){hideSearch();q.value='';addItem(m.id)}}
+  return}
+ if((e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();q.focus()}
+});
+$('#q').addEventListener('input',e=>search(e.target.value));
+$('#q').addEventListener('focus',e=>search(e.target.value));
+$('#q').addEventListener('blur',()=>setTimeout(hideSearch,150));
+$('#sres').addEventListener('mousedown',e=>e.preventDefault());
+window.addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+S.cart=[{id:'para650',batch:'P2456',qty:1,disc:0},{id:'met500',batch:'M7362',qty:1,disc:0},{id:'cet10',batch:'C9821',qty:1,disc:0}];
+S.sel='para650';
+route();
+</script>

@@ -1,0 +1,8 @@
+# SaaS and tenants
+* Platform admin (`role=platform_admin`, no tenant) onboards a pharmacy: creates tenant (trial, 14 days by default), a "Main Store" branch and the owner account.
+* Plans (`starter`, `professional`, `enterprise`) are rows in `plans`; price, branch limit and feature flags are editable via `PATCH /admin/plans/{code}`. They are proposals, not final pricing.
+* Enforced: tenant suspension (403); branch limit per plan (402); **trial expiry** (402 on every route except `/api/subscription*` and `/auth/me`, so an expired tenant can still see invoices and open a ticket; marking an invoice paid activates the tenant); **plan feature flags** (starter: billing/inventory/reports; professional adds purchase, patients, accounting, alternatives; enterprise adds multi-branch, ai, api).
+* Subscription invoices: platform admin generates (plan price x months, GST at `SAAS_GST_PCT`, default 18 - confirm with your CA), marks paid with a payment reference, or voids. **No payment gateway is connected.** Prices are placeholders.
+* Platform admin console: tenants, plan changes, suspension, invoices, support tickets, medicine-API usage per tenant, system health, platform audit. Pharmacy roles can never reach `/api/admin/*` (tested route-wide).
+* Tenant roles: owner, branch_manager, pharmacist, billing, inventory, accountant (permission map in `backend/app/deps.py`). Users tied to a branch are limited to it.
+* GST: tenant `tax_mode` defaults to `inclusive` (MRP includes GST). The earlier UI prototype added 12% on top; that was a demo setting. Have GST treatment and invoice format validated by a professional before real use.
